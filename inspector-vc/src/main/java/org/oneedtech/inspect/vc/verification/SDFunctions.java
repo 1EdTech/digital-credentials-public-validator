@@ -185,7 +185,7 @@ public class SDFunctions {
       throws IOException, NoSuchAlgorithmException {
     // 1. Run the RDF Dataset Canonicalization Algorithm using RDFC 1.0 [RDF-CANON].
     // Pass 1: collect canonical quads and populate the blank-node ID mapping.
-    RdfCanon rdfCanon = RdfCanon.create("SHA-256");
+    RdfCanon rdfCanon = RDFC10Canonicalizer.createLimited("SHA-256");
     RDFC10Canonicalizer.feedDataset(rdfDataset, rdfCanon);
 
     List<String[]> canonicalQuads = new ArrayList<>();

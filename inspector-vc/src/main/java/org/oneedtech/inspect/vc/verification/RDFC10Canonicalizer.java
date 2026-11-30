@@ -5,6 +5,7 @@ import com.apicatalog.rdf.RdfNQuad;
 import com.apicatalog.rdf.RdfResource;
 import com.apicatalog.rdf.api.RdfConsumerException;
 import com.apicatalog.rdf.canon.RdfCanon;
+import com.apicatalog.rdf.canon.RdfCanonTicker;
 import com.apicatalog.rdf.lang.RdfConstants;
 import com.apicatalog.rdf.nquads.NQuadsWriter;
 import com.danubetech.dataintegrity.DataIntegrityProof;
@@ -25,6 +26,25 @@ import java.util.List;
  */
 public class RDFC10Canonicalizer extends Canonicalizer {
 
+    /**
+     * Work limit for one RDFC 1.0 run, counted as RdfCanonTicker ticks (RDF Dataset Canonicalization §7.1,
+     * https://www.w3.org/TR/rdf-canon/#dataset-poisoning). 10x the largest W3C test suite eval case
+     * (test044c-046c: 13,451 ticks with titanium-rdfc 2.0.0).
+     */
+    static final long MAX_TICKS = 134_510;
+
+    static RdfCanon createLimited(String hashAlgorithm) {
+        long[] ticks = {0};
+        RdfCanonTicker ticker = () -> {
+            if (++ticks[0] > MAX_TICKS) {
+                throw new IllegalStateException(
+                    "RDFC 1.0 canonicalization exceeded the work limit of " + MAX_TICKS
+                        + " steps; the dataset may be poisoned (RDF Dataset Canonicalization §7.1)");
+            }
+        };
+        return RdfCanon.create(hashAlgorithm, ticker);
+    }
+
     public RDFC10Canonicalizer() {
         super(List.of("rdfc-1.0"));
     }
@@ -33,7 +53,7 @@ public class RDFC10Canonicalizer extends Canonicalizer {
     public String canonicalize(JsonLDObject jsonLDObject)
         throws JsonLDException, IOException, NoSuchAlgorithmException {
         RdfDataset rdfDataset = jsonLDObject.toDataset();
-        RdfCanon rdfCanon = RdfCanon.create("SHA-256");
+        RdfCanon rdfCanon = createLimited("SHA-256");
         feedDataset(rdfDataset, rdfCanon);
 
         StringWriter stringWriter = new StringWriter();
