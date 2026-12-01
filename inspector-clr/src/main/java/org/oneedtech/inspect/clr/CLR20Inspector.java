@@ -56,6 +56,7 @@ import org.oneedtech.inspect.vc.probe.RunContextKey;
 import org.oneedtech.inspect.vc.probe.TypePropertyProbe;
 import org.oneedtech.inspect.vc.probe.did.DidResolver;
 import org.oneedtech.inspect.vc.probe.did.SimpleDidResolver;
+import org.oneedtech.inspect.vc.resource.RemoteFetcherUriResource;
 import org.oneedtech.inspect.vc.util.CachingDocumentLoader;
 import org.velocitynetwork.contracts.VelocityNetworkDidResolver;
 import org.velocitynetwork.contracts.VelocityNetworkMetadataRegistryFacade;
@@ -115,7 +116,8 @@ public class CLR20Inspector extends VCInspector {
 			}
 			velocityNetworkDidResolver = new VelocityNetworkDidResolver(velocityNetworkMetadataRegistryFacade, this.vnConfig.getOrDefault(VNF_BURNER_DID, "").toString());
 		}
-      	DidResolver didResolver = new SimpleDidResolver(this.didResolutionUrl, velocityNetworkDidResolver);
+      	DidResolver didResolver = new SimpleDidResolver(this.didResolutionUrl, velocityNetworkDidResolver,
+					getInjectedObject(DID_RESOLUTION_HTTP_CLIENT));
 
 		VerifiableCredential.Builder credentialBuilder = new VerifiableCredential.Builder();
 		RunContext ctx = new RunContext.Builder()
@@ -181,7 +183,7 @@ public class CLR20Inspector extends VCInspector {
 				Optional<String> newID = checkRefreshService(clr, ctx);
 				if(newID.isPresent()) {
 					// If the refresh is not successful, continue the verification process using the original OpenBadgeCredential.
-					UriResource uriResource = new UriResource(new URI(newID.get()), null, REFRESH_SERVICE_RESOURCE_TYPES);
+					UriResource uriResource = RemoteFetcherUriResource.of(remoteFetcher(), new URI(newID.get()), null, REFRESH_SERVICE_RESOURCE_TYPES);
 					if (uriResource.exists()) {
 						accumulator.add(this.run(uriResource.setContext(new ResourceContext(REFRESHED, TRUE))));
 					}
@@ -201,7 +203,7 @@ public class CLR20Inspector extends VCInspector {
 			if (didResolutionUrl != null) {
 				endorsementInspectorBuilder = endorsementInspectorBuilder.inject(DID_RESOLUTION_SERVICE_URL, didResolutionUrl);
 			}
-			EndorsementInspector endorsementInspector = endorsementInspectorBuilder.build();
+			EndorsementInspector endorsementInspector = inheritRemoteAccess(this, endorsementInspectorBuilder).build();
 
 			List<JsonNode> endorsements = asNodeList(clr.getJson(), "$..endorsement", jsonPath);
 			for(JsonNode node : endorsements) {
@@ -228,7 +230,7 @@ public class CLR20Inspector extends VCInspector {
 			if (didResolutionUrl != null) {
 				obInspectorBuilder = obInspectorBuilder.inject(DID_RESOLUTION_SERVICE_URL, this.didResolutionUrl);
 			}
-			OB30Inspector obInspector = obInspectorBuilder.build();
+			OB30Inspector obInspector = inheritRemoteAccess(this, obInspectorBuilder).build();
 
 			for (int i = 0; i < vcs.size(); i++) {
 				JsonNode node = vcs.get(i);
