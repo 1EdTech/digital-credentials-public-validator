@@ -87,6 +87,24 @@ public class RemoteFetcherInjectionTests {
 	}
 
 	@Test
+	void remoteRefInCredentialSchema() throws Exception {
+		fetcher.respond("https://fetcher.example/schemas/with-ref.json",
+				"{\"$schema\": \"http://json-schema.org/draft-07/schema#\","
+						+ " \"$id\": \"https://fetcher.example/schemas/with-ref.json\","
+						+ " \"$ref\": \"https://fetcher.example/schemas/referenced.json\"}",
+				"application/schema+json");
+		ObjectNode credential = simpleCredential();
+		credential.putArray("credentialSchema").addObject()
+				.put("id", "https://fetcher.example/schemas/with-ref.json")
+				.put("type", "1EdTechJsonSchemaValidator2019");
+
+		inspect(credential);
+
+		assertFetched("https://fetcher.example/schemas/with-ref.json");
+		assertFetched("https://fetcher.example/schemas/referenced.json");
+	}
+
+	@Test
 	void refreshService() throws Exception {
 		ObjectNode credential = simpleCredential();
 		credential.putObject("refreshService")
