@@ -16,8 +16,11 @@ import org.oneedtech.inspect.core.report.ReportItems;
 import org.oneedtech.inspect.util.resource.ResourceType;
 import org.oneedtech.inspect.util.resource.UriResource;
 import org.oneedtech.inspect.vc.BitstringStatusListCredentialInspector;
+import org.oneedtech.inspect.vc.VCInspector;
 import org.oneedtech.inspect.vc.VerifiableCredential;
 import org.oneedtech.inspect.vc.probe.RunContextKey;
+import org.oneedtech.inspect.vc.resource.RemoteFetcherUriResource;
+import org.oneedtech.inspect.vc.util.RemoteFetcher;
 
 import com.apicatalog.multibase.MultibaseDecoder;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -57,12 +60,13 @@ public class BitstringStatusListProbe extends Probe<JsonNode> {
       return error("statusListCredential is not a valid URI", ctx);
     }
     UriResource uriResource =
-        new UriResource(statusListCredentialUrl, null, List.of(ResourceType.JSON,
+        RemoteFetcherUriResource.of(RemoteFetcher.of(ctx), statusListCredentialUrl, null, List.of(ResourceType.JSON,
 						ResourceType.JSON_LD, ResourceType.JWT, ResourceType.VC_JSON_LD, ResourceType.VC_JWT));
 
     BitstringStatusListCredentialInspector inspector =
-        new BitstringStatusListCredentialInspector.Builder()
-            .inject(RunContextKey.DID_RESOLVER, ctx.get(RunContextKey.DID_RESOLVER))
+        VCInspector.inheritRemoteAccess(ctx.getInspector(),
+                new BitstringStatusListCredentialInspector.Builder()
+                    .inject(RunContextKey.DID_RESOLVER, ctx.get(RunContextKey.DID_RESOLVER)))
             .build();
 
     Report report = inspector.run(uriResource);

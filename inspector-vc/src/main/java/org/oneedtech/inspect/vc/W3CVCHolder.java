@@ -7,6 +7,7 @@ import java.util.Map;
 
 import org.oneedtech.inspect.vc.jsonld.JsonLDObjectUtils;
 import org.oneedtech.inspect.vc.util.CachingDocumentLoader;
+import org.oneedtech.inspect.vc.util.RemoteFetcher;
 
 import com.danubetech.dataintegrity.DataIntegrityProof;
 
@@ -23,6 +24,13 @@ public class W3CVCHolder {
 
 
     public W3CVCHolder(VerifiableCredential credential) {
+        this(credential, null);
+    }
+
+    /**
+     * @param fetcher fetches JSON-LD documents missing from the cache; {@code null} for the built-in HTTP access
+     */
+    public W3CVCHolder(VerifiableCredential credential, RemoteFetcher fetcher) {
         this.version = credential.version;
         switch (credential.version) {
             case VCDMv1p1:
@@ -36,7 +44,7 @@ public class W3CVCHolder {
             default:
                 throw new IllegalArgumentException("Unsupported version: " + credential.version);
         }
-        this.credential.setDocumentLoader(new CachingDocumentLoader());
+        this.credential.setDocumentLoader(new CachingDocumentLoader(fetcher));
     }
 
     /**

@@ -51,6 +51,7 @@ import org.oneedtech.inspect.vc.probe.RunContextKey;
 import org.oneedtech.inspect.vc.probe.TypePropertyProbe;
 import org.oneedtech.inspect.vc.probe.did.DidResolver;
 import org.oneedtech.inspect.vc.probe.did.SimpleDidResolver;
+import org.oneedtech.inspect.vc.resource.RemoteFetcherUriResource;
 import org.oneedtech.inspect.vc.util.CachingDocumentLoader;
 import org.velocitynetwork.contracts.VelocityNetworkDidResolver;
 import org.velocitynetwork.contracts.VelocityNetworkMetadataRegistryFacade;
@@ -114,7 +115,8 @@ public class EndorsementInspector extends VCInspector implements SubInspector {
 			}
 			velocityNetworkDidResolver = new VelocityNetworkDidResolver(velocityNetworkMetadataRegistryFacade, this.vnConfig.getOrDefault(VNF_BURNER_DID, "").toString());
 		}
-		DidResolver didResolver = new SimpleDidResolver(this.didResolutionUrl, velocityNetworkDidResolver);
+		DidResolver didResolver = new SimpleDidResolver(this.didResolutionUrl, velocityNetworkDidResolver,
+				getInjectedObject(InjectionKeys.DID_RESOLUTION_HTTP_CLIENT));
 
     RunContext ctx =
         new RunContext.Builder()
@@ -160,7 +162,7 @@ public class EndorsementInspector extends VCInspector implements SubInspector {
           // If the refresh is not successful, continue the verification process using the original
           // EndorsementCredential.
           UriResource uriResource =
-              new UriResource(new URI(newID.get()), null, REFRESH_SERVICE_RESOURCE_TYPES);
+              RemoteFetcherUriResource.of(remoteFetcher(), new URI(newID.get()), null, REFRESH_SERVICE_RESOURCE_TYPES);
           if (uriResource.exists()) {
             return this.run(uriResource.setContext(new ResourceContext(REFRESHED, TRUE)));
           }
@@ -256,7 +258,7 @@ public class EndorsementInspector extends VCInspector implements SubInspector {
         Optional<String> newID = checkRefreshService(endorsement, ctx);
         if (newID.isPresent()) {
           return this.run(
-              new UriResource(new URI(newID.get()))
+              RemoteFetcherUriResource.of(remoteFetcher(), new URI(newID.get()))
                   .setContext(new ResourceContext(REFRESHED, TRUE)));
         }
       }

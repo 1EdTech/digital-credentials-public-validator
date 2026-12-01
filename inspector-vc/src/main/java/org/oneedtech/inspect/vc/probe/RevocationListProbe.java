@@ -4,11 +4,12 @@ import static org.oneedtech.inspect.core.probe.RunContext.Key.JACKSON_OBJECTMAPP
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
-import java.net.URL;
 import java.util.List;
+import java.util.Map;
 import org.oneedtech.inspect.core.probe.Probe;
 import org.oneedtech.inspect.core.probe.RunContext;
 import org.oneedtech.inspect.core.report.ReportItems;
@@ -16,6 +17,7 @@ import org.oneedtech.inspect.util.resource.MimeType;
 import org.oneedtech.inspect.vc.Credential;
 import org.oneedtech.inspect.vc.status.bitstring.BitstringStatusListProbe;
 import org.oneedtech.inspect.vc.util.JsonNodeUtil;
+import org.oneedtech.inspect.vc.util.RemoteFetcher;
 
 /**
  * A Probe that verifies a credential's revocation status.
@@ -73,10 +75,8 @@ public class RevocationListProbe extends Probe<Credential> {
       JsonNode listID = credentialStatus.get("id");
       if (listID != null) {
         try {
-          URL url = new URI(listID.asText().strip()).toURL();
-          HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-          connection.setRequestProperty("Accept", MimeType.JSON.toString());
-          try (InputStream is = connection.getInputStream()) {
+          URI listUri = new URI(listID.asText().strip());
+          try (InputStream is = openRevocationList(listUri, RemoteFetcher.of(ctx))) {
             JsonNode revocList =
                 ((ObjectMapper) ctx.get(JACKSON_OBJECTMAPPER)).readTree(is.readAllBytes());
 
@@ -115,4 +115,18 @@ public class RevocationListProbe extends Probe<Credential> {
 
   public static final String ID = RevocationListProbe.class.getSimpleName();
   public static final String TITLE = "Revocation List Validation";
+
+  private static InputStream openRevocationList(URI uri, RemoteFetcher fetcher) throws IOException {
+    if (fetcher == null) {
+      HttpURLConnection connection = (HttpURLConnection) uri.toURL().openConnection();
+      connection.setRequestProperty("Accept", MimeType.JSON.toString());
+      return connection.getInputStream();
+    }
+    RemoteFetcher.Response response = fetcher.fetch(uri, Map.of("Accept", MimeType.JSON.toString()));
+    if (!response.isSuccessful()) {
+      response.close();
+      throw new IOException("HTTP " + response.status() + " from " + uri);
+    }
+    return response.body();
+  }
 }

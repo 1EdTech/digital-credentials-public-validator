@@ -38,7 +38,8 @@ public class BitstringStatusListCredentialInspector extends VCInspector {
     super(builder);
     this.didResolver = (DidResolver) builder.getInjected(RunContextKey.DID_RESOLVER).orElse(null);
     if (this.didResolver == null) {
-      this.didResolver = new SimpleDidResolver(null, null);
+      this.didResolver = new SimpleDidResolver(null, null,
+          getInjectedObject(InjectionKeys.DID_RESOLUTION_HTTP_CLIENT));
     }
   }
 
