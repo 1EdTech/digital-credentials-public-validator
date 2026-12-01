@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.oneedtech.inspect.vc.probe.did.DidResolution.Builder;
+import org.oneedtech.inspect.vc.util.RemoteFetchLimits;
 
 public class SimpleDidResolver implements DidResolver {
 
@@ -35,6 +36,7 @@ public class SimpleDidResolver implements DidResolver {
 
   public SimpleDidResolver(String uniResolverUrl, VelocityNetworkDidResolver velocityNetworkDidResolver) {
     this.uniResolver = new ClientUniResolver();
+    this.uniResolver.setHttpClient(RemoteFetchLimits.httpClient());
     if (uniResolverUrl != null && !uniResolverUrl.isEmpty()) {
       this.uniResolver.setResolveUri(uniResolverUrl);
     }

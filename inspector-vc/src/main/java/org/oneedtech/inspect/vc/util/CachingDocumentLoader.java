@@ -148,7 +148,7 @@ public class CachingDocumentLoader extends ConfigurableDocumentLoader {
 					// TODO: this loading will fail if the document is redirected (HTTP 301)
 					try (InputStream is = bundled.containsKey(id.t1)
 							? bundled.get(id.t1).openStream()
-							: new URI(id.t1).toURL().openStream();) {
+							: RemoteFetchLimits.openStream(new URI(id.t1).toURL());) {
 						return JsonDocument.of(is);
 					}
 				}

@@ -35,6 +35,7 @@ import org.oneedtech.inspect.schema.SchemaKey;
 import org.oneedtech.inspect.util.json.ObjectMapperCache;
 import org.oneedtech.inspect.util.resource.Resource;
 import org.oneedtech.inspect.util.resource.UriResource;
+import org.oneedtech.inspect.vc.resource.BoundedUriResource;
 import org.oneedtech.inspect.util.resource.context.ResourceContext;
 import org.oneedtech.inspect.vc.VerifiableCredential.Type;
 import org.oneedtech.inspect.vc.probe.ContextPropertyProbe;
@@ -160,7 +161,7 @@ public class EndorsementInspector extends VCInspector implements SubInspector {
           // If the refresh is not successful, continue the verification process using the original
           // EndorsementCredential.
           UriResource uriResource =
-              new UriResource(new URI(newID.get()), null, REFRESH_SERVICE_RESOURCE_TYPES);
+              new BoundedUriResource(new URI(newID.get()), null, REFRESH_SERVICE_RESOURCE_TYPES);
           if (uriResource.exists()) {
             return this.run(uriResource.setContext(new ResourceContext(REFRESHED, TRUE)));
           }
@@ -256,7 +257,7 @@ public class EndorsementInspector extends VCInspector implements SubInspector {
         Optional<String> newID = checkRefreshService(endorsement, ctx);
         if (newID.isPresent()) {
           return this.run(
-              new UriResource(new URI(newID.get()))
+              new BoundedUriResource(new URI(newID.get()))
                   .setContext(new ResourceContext(REFRESHED, TRUE)));
         }
       }

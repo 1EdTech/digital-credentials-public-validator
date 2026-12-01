@@ -15,6 +15,8 @@ import org.oneedtech.inspect.core.report.Report;
 import org.oneedtech.inspect.core.report.ReportItems;
 import org.oneedtech.inspect.util.resource.ResourceType;
 import org.oneedtech.inspect.util.resource.UriResource;
+import org.oneedtech.inspect.vc.resource.BoundedUriResource;
+import org.oneedtech.inspect.vc.util.RemoteFetchLimits;
 import org.oneedtech.inspect.vc.BitstringStatusListCredentialInspector;
 import org.oneedtech.inspect.vc.VerifiableCredential;
 import org.oneedtech.inspect.vc.probe.RunContextKey;
@@ -57,7 +59,7 @@ public class BitstringStatusListProbe extends Probe<JsonNode> {
       return error("statusListCredential is not a valid URI", ctx);
     }
     UriResource uriResource =
-        new UriResource(statusListCredentialUrl, null, List.of(ResourceType.JSON,
+        new BoundedUriResource(statusListCredentialUrl, null, List.of(ResourceType.JSON,
 						ResourceType.JSON_LD, ResourceType.JWT, ResourceType.VC_JSON_LD, ResourceType.VC_JWT));
 
     BitstringStatusListCredentialInspector inspector =
@@ -169,6 +171,9 @@ public class BitstringStatusListProbe extends Probe<JsonNode> {
     int bytesRead;
     ByteArrayOutputStream decompressedStream = new ByteArrayOutputStream();
     while ((bytesRead = gzipInputStream.read(buffer)) != -1) {
+      if (decompressedStream.size() + bytesRead > RemoteFetchLimits.MAX_EXPANDED_BYTES) {
+        throw RemoteFetchLimits.LimitExceeded.expanded("Bitstring status list");
+      }
       decompressedStream.write(buffer, 0, bytesRead);
     }
     return decompressedStream.toByteArray();

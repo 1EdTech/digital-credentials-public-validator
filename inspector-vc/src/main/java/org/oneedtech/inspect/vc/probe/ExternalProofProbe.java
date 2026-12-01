@@ -24,7 +24,6 @@ import org.apache.http.HttpStatus;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
 import org.oneedtech.inspect.core.probe.Probe;
 import org.oneedtech.inspect.core.probe.RunContext;
@@ -34,6 +33,7 @@ import org.oneedtech.inspect.vc.probe.did.DidResolution;
 import org.oneedtech.inspect.vc.probe.did.DidResolutionException;
 import org.oneedtech.inspect.vc.probe.did.DidResolver;
 import org.oneedtech.inspect.vc.util.CachingDocumentLoader;
+import org.oneedtech.inspect.vc.util.RemoteFetchLimits;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTVerifier;
@@ -191,7 +191,7 @@ public class ExternalProofProbe extends Probe<VerifiableCredential> {
 			DidResolution didResolution = didResolver.resolve(kidUri, new CachingDocumentLoader()); // Not using the default document loader options
 			responseString = didResolution.getPublicKeyJwk();
 		} else {
-			CloseableHttpClient client = HttpClients.createDefault();
+			CloseableHttpClient client = RemoteFetchLimits.httpClient();
 			HttpGet httpGet = new HttpGet(fetchUrl);
 
 			CloseableHttpResponse response = client.execute(httpGet);

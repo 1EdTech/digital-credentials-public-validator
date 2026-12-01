@@ -36,6 +36,8 @@ import org.oneedtech.inspect.util.json.ObjectMapperCache;
 import org.oneedtech.inspect.util.resource.Resource;
 import org.oneedtech.inspect.util.resource.ResourceType;
 import org.oneedtech.inspect.util.resource.UriResource;
+import org.oneedtech.inspect.vc.resource.BoundedUriResource;
+import org.oneedtech.inspect.vc.util.RemoteFetchLimits;
 import org.oneedtech.inspect.util.resource.context.ResourceContext;
 import org.oneedtech.inspect.util.spec.Specification;
 import org.oneedtech.inspect.vc.VerifiableCredential.Type;
@@ -97,6 +99,10 @@ public class OB30Inspector extends VCInspector implements SubInspector {
 
   @Override
   public Report run(Resource resource) {
+    return RemoteFetchLimits.withinInspection(() -> inspect(resource));
+  }
+
+  private Report inspect(Resource resource) {
     super.check(resource); // TODO because URIs, this should be a fetch and cache
 
     if (getBehavior(RESET_CACHES_ON_RUN) == TRUE) {
@@ -154,6 +160,10 @@ public class OB30Inspector extends VCInspector implements SubInspector {
 
   @Override
   public Report run(Resource resource, Map<String, GeneratedObject> parentObjects) {
+    return RemoteFetchLimits.withinInspection(() -> inspect(resource, parentObjects));
+  }
+
+  private Report inspect(Resource resource, Map<String, GeneratedObject> parentObjects) {
 
     VerifiableCredential ob =
         checkNotNull((VerifiableCredential) parentObjects.get(CREDENTIAL_KEY));
@@ -271,7 +281,7 @@ public class OB30Inspector extends VCInspector implements SubInspector {
           // If the refresh is not successful, continue the verification process using the original
           // OpenBadgeCredential.
           UriResource uriResource =
-              new UriResource(new URI(newID.get()), null, REFRESH_SERVICE_RESOURCE_TYPES);
+              new BoundedUriResource(new URI(newID.get()), null, REFRESH_SERVICE_RESOURCE_TYPES);
           if (uriResource.exists()) {
             accumulator.add(this.run(uriResource.setContext(new ResourceContext(REFRESHED, TRUE))));
           }

@@ -9,6 +9,7 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
 import java.util.List;
+import java.util.Map;
 import org.oneedtech.inspect.core.probe.Probe;
 import org.oneedtech.inspect.core.probe.RunContext;
 import org.oneedtech.inspect.core.report.ReportItems;
@@ -16,6 +17,7 @@ import org.oneedtech.inspect.util.resource.MimeType;
 import org.oneedtech.inspect.vc.Credential;
 import org.oneedtech.inspect.vc.status.bitstring.BitstringStatusListProbe;
 import org.oneedtech.inspect.vc.util.JsonNodeUtil;
+import org.oneedtech.inspect.vc.util.RemoteFetchLimits;
 
 /**
  * A Probe that verifies a credential's revocation status.
@@ -75,8 +77,8 @@ public class RevocationListProbe extends Probe<Credential> {
         try {
           URL url = new URI(listID.asText().strip()).toURL();
           HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-          connection.setRequestProperty("Accept", MimeType.JSON.toString());
-          try (InputStream is = connection.getInputStream()) {
+          try (InputStream is = RemoteFetchLimits.fetch(connection.getURL(),
+              Map.of("Accept", MimeType.JSON.toString())).openStream()) {
             JsonNode revocList =
                 ((ObjectMapper) ctx.get(JACKSON_OBJECTMAPPER)).readTree(is.readAllBytes());
 

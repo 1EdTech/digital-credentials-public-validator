@@ -13,6 +13,7 @@ import org.oneedtech.inspect.core.probe.json.JsonSchemaProbe;
 import org.oneedtech.inspect.core.report.ReportItems;
 import org.oneedtech.inspect.schema.SchemaKey;
 import org.oneedtech.inspect.vc.util.JsonNodeUtil;
+import org.oneedtech.inspect.vc.util.RemoteJsonSchemas;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -55,7 +56,8 @@ public class InlineJsonSchemaProbe extends Probe<JsonNode> {
 			if(equals(skip, id)) continue;
 			try {
 				SchemaKey local = localSchemas.get(id);
-				JsonSchemaProbe probe = local != null ? new JsonSchemaProbe(local) : new JsonSchemaProbe(id);
+				JsonSchemaProbe probe = local != null ? new JsonSchemaProbe(local)
+						: new JsonSchemaProbe(RemoteJsonSchemas.load(id, ctx.getInspector().getBehaviors()));
 				accumulator.add(probe.run(root, ctx));
 			} catch (Exception e) {
 				if(!ioErrors.contains(id)) {
