@@ -143,12 +143,41 @@ public class RemoteFetcherInjectionTests {
 	void jwtKeyUrl() throws Exception {
 		ObjectNode payload = simpleCredential();
 		payload.remove("proof");
-		String jwt = base64Url("{\"alg\":\"RS256\",\"kid\":\"https://fetcher.example/jwks/key-1\"}") + "."
-				+ base64Url(MAPPER.writeValueAsString(payload)) + "." + base64Url("signature");
-
-		inspector().run(new StringResource(CharSource.wrap(jwt), "credential.jwt", ResourceType.JWT));
+		inspector().run(new StringResource(CharSource.wrap(jwt("https://fetcher.example/jwks/key-1", payload)),
+				"credential.jwt", ResourceType.JWT));
 
 		assertFetched("https://fetcher.example/jwks/key-1");
+	}
+
+	@Test
+	void jwtDidKid() throws Exception {
+		ObjectNode payload = simpleCredential();
+		payload.remove("proof");
+
+		inspector().run(new StringResource(CharSource.wrap(jwt("did:web:kid.fetcher.example#key-1", payload)),
+				"credential.jwt", ResourceType.JWT));
+
+		assertFetched("https://kid.fetcher.example/.well-known/did.json");
+	}
+
+	@Test
+	void jwtKidAsHintInStatusList() throws Exception {
+		ObjectNode statusList = (ObjectNode) MAPPER.readTree(resource("ob30/bit-string-list/testlist"));
+		statusList.remove("proof");
+		statusList.put("issuer", "did:web:hint.fetcher.example");
+		fetcher.respond("https://fetcher.example/status/jwt", jwt("key-1", statusList),
+				ResourceType.VC_JWT.getMimeType().toString());
+		ObjectNode credential = simpleCredential();
+		credential.putObject("credentialStatus")
+				.put("id", "https://fetcher.example/status/jwt#0")
+				.put("type", "BitstringStatusListEntry")
+				.put("statusPurpose", "revocation")
+				.put("statusListIndex", "0")
+				.put("statusListCredential", "https://fetcher.example/status/jwt");
+
+		inspect(credential);
+
+		assertFetched("https://hint.fetcher.example/.well-known/did.json");
 	}
 
 	@Test
@@ -182,6 +211,21 @@ public class RemoteFetcherInjectionTests {
 	}
 
 	@Test
+	void statusListInspectorDefaultResolverUsesTheInjectedHttpClient() throws Exception {
+		RecordingHttpClient httpClient = new RecordingHttpClient();
+		ObjectNode statusList = (ObjectNode) MAPPER.readTree(resource("ob30/bit-string-list/testlist"));
+		proof(statusList).put("verificationMethod", "did:example:status-list#key-1");
+
+		new BitstringStatusListCredentialInspector.Builder()
+				.set(Behavior.VALIDATOR_FAIL_FAST, false)
+				.inject(VCInspector.InjectionKeys.DID_RESOLUTION_HTTP_CLIENT, httpClient)
+				.build()
+				.run(asResource(statusList));
+
+		assertRequested(httpClient, "did:example:status-list");
+	}
+
+	@Test
 	void universalResolverUsesTheInjectedHttpClient() throws Exception {
 		RecordingHttpClient httpClient = new RecordingHttpClient();
 		ObjectNode credential = simpleCredential();
@@ -193,9 +237,7 @@ public class RemoteFetcherInjectionTests {
 				.build()
 				.run(asResource(credential));
 
-		assertTrue(httpClient.requested.stream()
-				.anyMatch(uri -> URLDecoder.decode(uri, StandardCharsets.UTF_8).contains("did:example:fetcher")),
-				() -> "requested: " + httpClient.requested);
+		assertRequested(httpClient, "did:example:fetcher");
 	}
 
 	private void inspect(ObjectNode credential) throws Exception {
@@ -207,6 +249,12 @@ public class RemoteFetcherInjectionTests {
 				.set(Behavior.VALIDATOR_FAIL_FAST, false)
 				.inject(VCInspector.InjectionKeys.REMOTE_FETCHER, fetcher)
 				.build();
+	}
+
+	private static void assertRequested(RecordingHttpClient httpClient, String did) {
+		assertTrue(httpClient.requested.stream()
+				.anyMatch(uri -> URLDecoder.decode(uri, StandardCharsets.UTF_8).contains(did)),
+				() -> "requested: " + httpClient.requested);
 	}
 
 	private void assertFetched(String uri) {
@@ -232,6 +280,12 @@ public class RemoteFetcherInjectionTests {
 		}
 	}
 
+	private static String jwt(String kid, ObjectNode payload) throws IOException {
+		ObjectNode header = MAPPER.createObjectNode().put("alg", "RS256").put("kid", kid);
+		return base64Url(MAPPER.writeValueAsString(header)) + "." + base64Url(MAPPER.writeValueAsString(payload)) + "."
+				+ base64Url("signature");
+	}
+
 	private static String base64Url(String text) {
 		return Base64.getUrlEncoder().withoutPadding().encodeToString(text.getBytes(StandardCharsets.UTF_8));
 	}
@@ -239,19 +293,23 @@ public class RemoteFetcherInjectionTests {
 	/** Records every request; answers from {@link #respond} or with 404. */
 	private static final class RecordingFetcher implements RemoteFetcher {
 		final List<String> requested = new CopyOnWriteArrayList<>();
-		private final Map<String, String> bodies = new ConcurrentHashMap<>();
+		private final Map<String, String[]> responses = new ConcurrentHashMap<>();
 
 		void respond(String uri, String body) {
-			bodies.put(uri, body);
+			respond(uri, body, "application/json");
+		}
+
+		void respond(String uri, String body, String contentType) {
+			responses.put(uri, new String[] { body, contentType });
 		}
 
 		@Override
 		public Response fetch(URI uri, Map<String, String> headers) {
 			requested.add(uri.toString());
-			String body = bodies.get(uri.toString());
-			return body == null
+			String[] response = responses.get(uri.toString());
+			return response == null
 					? new Response(404, null, new ByteArrayInputStream(new byte[0]))
-					: new Response(200, "application/json", new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8)));
+					: new Response(200, response[1], new ByteArrayInputStream(response[0].getBytes(StandardCharsets.UTF_8)));
 		}
 	}
 
