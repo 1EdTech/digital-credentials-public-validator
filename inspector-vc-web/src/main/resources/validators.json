@@ -1,9 +1,14 @@
 {
 	"groups": [
 		{
-			"id": "vc",
-			"name": "Verifiable Credentials",
-			"desc": "Verifiers for the Open Badges and Comprehensive Learner Record specifications"
+			"id": "ob",
+			"name": "Open Badges",
+			"desc": "Verifiers for the Open Badges specification and the TrustEd Credentials profile"
+		},
+		{
+			"id": "clr",
+			"name": "Comprehensive Learner Record",
+			"desc": "Verifiers for the Comprehensive Learner Record specification"
 		}
 	],
 	"validators" : [
@@ -14,7 +19,7 @@
 			"desc": "Verifies Open Badges 3.0 files",
 			"instr": "This validator supports Open Badges 3.0 files.",
 			"spec": "ob",
-			"group": "vc",
+			"group": "ob",
 			"status": "FINAL",
 			"initParams": {
 		        "DID_RESOLUTION_SERVICE_URL": "https://dev.uniresolver.io/1.0/identifiers/",
@@ -43,7 +48,7 @@
 			"desc": "Verifies TrustEd Credentials 1.0 files, a profile of Open Badges 3.0",
 			"instr": "This validator supports TrustEd Credentials 1.0 files. Credentials are verified as Open Badges 3.0 first, then against the TrustEd Credentials 1.0 profile rules.",
 			"spec": "ob",
-			"group": "vc",
+			"group": "ob",
 			"status": "FINAL",
 			"initParams": {
 		        "DID_RESOLUTION_SERVICE_URL": "https://dev.uniresolver.io/1.0/identifiers/",
@@ -72,7 +77,7 @@
 			"desc": "Verifies Open Badges 2.0 files",
 			"instr": "This validator supports Open Badges 2.0 files.",
 			"spec": "ob",
-			"group": "vc",
+			"group": "ob",
 			"supportsCertification": false,
 			"submissionTypes": ["upload","uri"],
 			"uriResourceTypes": ["JSON", "JSON_LD", "SVG", "PNG"]
@@ -84,7 +89,7 @@
 			"desc": "Verifies Comprehensive Learner Record (CLR) 2.0 files",
 			"instr": "This validator supports Comprehensive Learner Record (CLR) 2.0 files.",
 			"spec": "spec-pid-todo",
-			"group": "vc",
+			"group": "clr",
 			"status": "FINAL",
 			"initParams": {
 				"DID_RESOLUTION_SERVICE_URL": "https://dev.uniresolver.io/1.0/identifiers/",
