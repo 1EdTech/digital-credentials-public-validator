@@ -1,5 +1,7 @@
 package org.oneedtech.inspect.vc.probe;
 
+import org.oneedtech.inspect.vc.util.RemoteFetcher;
+import org.oneedtech.inspect.vc.util.RemoteFetcherSchemas;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -55,7 +57,11 @@ public class InlineJsonSchemaProbe extends Probe<JsonNode> {
 			if(equals(skip, id)) continue;
 			try {
 				SchemaKey local = localSchemas.get(id);
-				JsonSchemaProbe probe = local != null ? new JsonSchemaProbe(local) : new JsonSchemaProbe(id);
+				RemoteFetcher fetcher = RemoteFetcher.of(ctx);
+				JsonSchemaProbe probe = local != null ? new JsonSchemaProbe(local)
+						: fetcher != null
+								? new JsonSchemaProbe(RemoteFetcherSchemas.load(id, ctx.getInspector().getBehaviors(), fetcher))
+								: new JsonSchemaProbe(id);
 				accumulator.add(probe.run(root, ctx));
 			} catch (Exception e) {
 				if(!ioErrors.contains(id)) {

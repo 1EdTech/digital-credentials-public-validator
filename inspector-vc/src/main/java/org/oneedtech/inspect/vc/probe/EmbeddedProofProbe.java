@@ -33,6 +33,7 @@ import org.oneedtech.inspect.vc.W3CVCHolder;
 import org.oneedtech.inspect.vc.probe.did.DidResolution;
 import org.oneedtech.inspect.vc.probe.did.DidResolutionException;
 import org.oneedtech.inspect.vc.probe.did.DidResolver;
+import org.oneedtech.inspect.vc.util.RemoteFetcher;
 import org.oneedtech.inspect.vc.verification.EcdsaSd2023LdVerifier;
 import org.oneedtech.inspect.vc.verification.Ed25519Signature2022LdVerifier;
 import org.oneedtech.inspect.vc.verification.Ed25519Signature2022VCDM20LdVerifier;
@@ -64,7 +65,7 @@ public class EmbeddedProofProbe extends Probe<VerifiableCredential> {
   @Override
   public ReportItems run(VerifiableCredential crd, RunContext ctx) throws Exception {
 
-    W3CVCHolder credentialHolder = new W3CVCHolder(crd);
+    W3CVCHolder credentialHolder = new W3CVCHolder(crd, RemoteFetcher.of(ctx));
 
     List<DataIntegrityProof> proofs = credentialHolder.getProofs();
     if (proofs == null || proofs.size() == 0) {

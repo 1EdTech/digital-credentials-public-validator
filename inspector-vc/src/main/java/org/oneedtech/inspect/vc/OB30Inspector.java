@@ -59,6 +59,7 @@ import org.oneedtech.inspect.vc.probe.RunContextKey;
 import org.oneedtech.inspect.vc.probe.TypePropertyProbe;
 import org.oneedtech.inspect.vc.probe.did.DidResolver;
 import org.oneedtech.inspect.vc.probe.did.SimpleDidResolver;
+import org.oneedtech.inspect.vc.resource.RemoteFetcherUriResource;
 import org.oneedtech.inspect.vc.util.CachingDocumentLoader;
 import org.velocitynetwork.contracts.VelocityNetworkDidResolver;
 import org.velocitynetwork.contracts.VelocityNetworkMetadataRegistryFacade;
@@ -185,7 +186,8 @@ public class OB30Inspector extends VCInspector implements SubInspector {
             );
     }
 
-    DidResolver didResolver = new SimpleDidResolver(this.didResolutionUrl, velocityNetworkDidResolver);
+    DidResolver didResolver = new SimpleDidResolver(this.didResolutionUrl, velocityNetworkDidResolver,
+        getInjectedObject(InjectionKeys.DID_RESOLUTION_HTTP_CLIENT));
     VerifiableCredential.Builder credentialBuilder = new VerifiableCredential.Builder();
     RunContext ctx =
         new RunContext.Builder()
@@ -210,7 +212,7 @@ public class OB30Inspector extends VCInspector implements SubInspector {
 
       // JSON-LD validation
       probeCount++;
-      accumulator.add(new JsonLDValidationProbe(new CachingDocumentLoader()).run(ob.getJson().toString(), ctx));
+      accumulator.add(new JsonLDValidationProbe(new CachingDocumentLoader(remoteFetcher())).run(ob.getJson().toString(), ctx));
       if (broken(accumulator)) return abort(ctx, accumulator, probeCount);
 
       // context and type properties
@@ -271,7 +273,7 @@ public class OB30Inspector extends VCInspector implements SubInspector {
           // If the refresh is not successful, continue the verification process using the original
           // OpenBadgeCredential.
           UriResource uriResource =
-              new UriResource(new URI(newID.get()), null, REFRESH_SERVICE_RESOURCE_TYPES);
+              RemoteFetcherUriResource.of(remoteFetcher(), new URI(newID.get()), null, REFRESH_SERVICE_RESOURCE_TYPES);
           if (uriResource.exists()) {
             accumulator.add(this.run(uriResource.setContext(new ResourceContext(REFRESHED, TRUE))));
           }
@@ -292,7 +294,8 @@ public class OB30Inspector extends VCInspector implements SubInspector {
         endorsementInspectorBuilder =
             endorsementInspectorBuilder.inject(DID_RESOLUTION_SERVICE_URL, didResolutionUrl);
       }
-      EndorsementInspector endorsementInspector = endorsementInspectorBuilder.build();
+      EndorsementInspector endorsementInspector =
+          inheritRemoteAccess(this, endorsementInspectorBuilder).build();
 
       List<JsonNode> endorsements = asNodeList(ob.getJson(), "$..endorsement", jsonPath);
       for (JsonNode node : endorsements) {

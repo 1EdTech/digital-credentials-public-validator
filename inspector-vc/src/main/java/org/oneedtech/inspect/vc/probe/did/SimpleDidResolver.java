@@ -11,6 +11,7 @@ import jakarta.json.JsonReader;
 import jakarta.json.JsonStructure;
 import jakarta.json.JsonValue;
 import org.velocitynetwork.contracts.VelocityNetworkDidResolver;
+import org.apache.http.client.HttpClient;
 import uniresolver.client.ClientUniResolver;
 import uniresolver.result.ResolveRepresentationResult;
 
@@ -34,7 +35,19 @@ public class SimpleDidResolver implements DidResolver {
 
 
   public SimpleDidResolver(String uniResolverUrl, VelocityNetworkDidResolver velocityNetworkDidResolver) {
+    this(uniResolverUrl, velocityNetworkDidResolver, null);
+  }
+
+  /**
+   * @param uniResolverHttpClient the client for requests to the universal resolver; {@code null} for
+   *     the resolver client's default
+   */
+  public SimpleDidResolver(String uniResolverUrl, VelocityNetworkDidResolver velocityNetworkDidResolver,
+      HttpClient uniResolverHttpClient) {
     this.uniResolver = new ClientUniResolver();
+    if (uniResolverHttpClient != null) {
+      this.uniResolver.setHttpClient(uniResolverHttpClient);
+    }
     if (uniResolverUrl != null && !uniResolverUrl.isEmpty()) {
       this.uniResolver.setResolveUri(uniResolverUrl);
     }

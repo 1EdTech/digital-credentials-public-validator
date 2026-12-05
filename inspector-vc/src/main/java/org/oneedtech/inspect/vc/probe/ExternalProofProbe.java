@@ -5,6 +5,7 @@ import static org.oneedtech.inspect.util.code.Defensives.checkTrue;
 import java.math.BigInteger;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.security.AlgorithmParameters;
 import java.security.KeyFactory;
 import java.security.interfaces.ECPublicKey;
@@ -17,6 +18,7 @@ import java.security.spec.RSAPublicKeySpec;
 import java.util.Base64;
 import java.util.Base64.Decoder;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.apache.http.HttpEntity;
@@ -34,6 +36,7 @@ import org.oneedtech.inspect.vc.probe.did.DidResolution;
 import org.oneedtech.inspect.vc.probe.did.DidResolutionException;
 import org.oneedtech.inspect.vc.probe.did.DidResolver;
 import org.oneedtech.inspect.vc.util.CachingDocumentLoader;
+import org.oneedtech.inspect.vc.util.RemoteFetcher;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTVerifier;
@@ -182,14 +185,21 @@ public class ExternalProofProbe extends Probe<VerifiableCredential> {
         String responseString = null;
 
 		URI kidUri = new URI(fetchUrl);
+		RemoteFetcher fetcher = RemoteFetcher.of(ctx);
 		if (kidUri.getScheme() == null || kidUri.getScheme().equals("did")) {
 			if (kidUri.getScheme() == null && kidAsHint) {
 				// if the kid value is not a URI, treat it as a fragment and try to resolve it as a did with the kid as hint
 				return fetchJwkFromDidUsingKidAsHint(fetchUrl, crd, ctx);
 			}
 			DidResolver didResolver = ctx.get(RunContextKey.DID_RESOLVER);
-			DidResolution didResolution = didResolver.resolve(kidUri, new CachingDocumentLoader()); // Not using the default document loader options
+			DidResolution didResolution = didResolver.resolve(kidUri, new CachingDocumentLoader(fetcher)); // Not using the default document loader options
 			responseString = didResolution.getPublicKeyJwk();
+		} else if (fetcher != null) {
+			try (RemoteFetcher.Response response = fetcher.fetch(kidUri, Map.of())) {
+				if (response.status() == HttpStatus.SC_OK) {
+					responseString = new String(response.body().readAllBytes(), StandardCharsets.UTF_8);
+				}
+			}
 		} else {
 			CloseableHttpClient client = HttpClients.createDefault();
 			HttpGet httpGet = new HttpGet(fetchUrl);
@@ -235,7 +245,7 @@ public class ExternalProofProbe extends Probe<VerifiableCredential> {
 		// resolve issuer did
         DidResolver didResolver = ctx.get(RunContextKey.DID_RESOLVER);
           DidResolution didResolution =
-              didResolver.resolve(new URI(issuer + "#" + kid), new CachingDocumentLoader()); // Not using the default document loader options
+              didResolver.resolve(new URI(issuer + "#" + kid), new CachingDocumentLoader(RemoteFetcher.of(ctx))); // Not using the default document loader options
         return didResolution.getPublicKeyJwk();
 	}
 

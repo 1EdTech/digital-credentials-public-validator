@@ -7,7 +7,9 @@ import org.oneedtech.inspect.core.probe.Probe;
 import org.oneedtech.inspect.core.probe.RunContext;
 import org.oneedtech.inspect.core.report.ReportItems;
 import org.oneedtech.inspect.util.resource.UriResource;
+import org.oneedtech.inspect.vc.resource.RemoteFetcherUriResource;
 import org.oneedtech.inspect.vc.util.JsonNodeUtil;
+import org.oneedtech.inspect.vc.util.RemoteFetcher;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -29,7 +31,7 @@ public class IssuerProbe extends Probe<JsonNode> {
         // check url is accessible
         if (issuer.hasNonNull("url")) {
             try {
-                UriResource urlResource = new UriResource(new URI(issuer.get("url").asText().strip()));
+                UriResource urlResource = RemoteFetcherUriResource.of(RemoteFetcher.of(ctx), new URI(issuer.get("url").asText().strip()));
                 if (!urlResource.exists()) {
                     return warning("url \"" + issuer.get("url").asText().strip() + "\" in issuer is not accessible", ctx);
                 }

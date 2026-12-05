@@ -1,5 +1,6 @@
 package org.oneedtech.inspect.vc.util;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -34,17 +35,30 @@ import foundation.identity.jsonld.ConfigurableDocumentLoader;
  */
 public class CachingDocumentLoader extends ConfigurableDocumentLoader {
 	private Set<URI> contexts;
+	private final RemoteFetcher fetcher;
 
 	public CachingDocumentLoader() {
-		this(null);
+		this(null, null);
 	}
 
 	public CachingDocumentLoader(Map<URI, String> localDomains) {
+		this(localDomains, null);
+	}
+
+	/**
+	 * @param fetcher fetches documents missing from the cache; {@code null} for the built-in HTTP access
+	 */
+	public CachingDocumentLoader(RemoteFetcher fetcher) {
+		this(null, fetcher);
+	}
+
+	public CachingDocumentLoader(Map<URI, String> localDomains, RemoteFetcher fetcher) {
 		super();
 		setEnableHttp(true);
 		setEnableHttps(true);
 		setDefaultHttpLoader(new HttpLoader(localDomains));
 		this.contexts = new HashSet<>();
+		this.fetcher = fetcher;
 	}
 
 	@Override
@@ -83,7 +97,10 @@ public class CachingDocumentLoader extends ConfigurableDocumentLoader {
 
 				Tuple<String, DocumentLoaderOptions> tpl = new Tuple<>(resolvedUrl.toASCIIString(), options);
 
-				return documentCache.get(tpl);
+				if (fetcher == null || bundled.containsKey(tpl.t1) || !isHttp(resolvedUrl)) {
+					return documentCache.get(tpl);
+				}
+				return documentCache.get(tpl, () -> fetch(resolvedUrl));
 			} catch (Exception e) {
 				logger.error("documentCache not able to load {}", url);
 				throw new JsonLdError(JsonLdErrorCode.INVALID_REMOTE_CONTEXT, e.getMessage());
@@ -153,6 +170,20 @@ public class CachingDocumentLoader extends ConfigurableDocumentLoader {
 					}
 				}
 			});
+
+	private static boolean isHttp(URI url) {
+		return "http".equalsIgnoreCase(url.getScheme()) || "https".equalsIgnoreCase(url.getScheme());
+	}
+
+	private Document fetch(URI url) throws Exception {
+		try (RemoteFetcher.Response response = fetcher.fetch(url,
+				Map.of("Accept", "application/ld+json, application/json"))) {
+			if (!response.isSuccessful()) {
+				throw new IOException("HTTP " + response.status() + " from " + url);
+			}
+			return JsonDocument.of(response.body());
+		}
+	}
 
 	public static void reset() {
 		documentCache.invalidateAll();

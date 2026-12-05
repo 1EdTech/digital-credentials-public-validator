@@ -23,6 +23,7 @@ import org.oneedtech.inspect.vc.resource.DefaultJsonLDUriResourceFactory;
 import org.oneedtech.inspect.vc.resource.UriResourceFactory;
 import org.oneedtech.inspect.vc.util.CachingDocumentLoader;
 import org.oneedtech.inspect.vc.util.JsonNodeUtil;
+import org.oneedtech.inspect.vc.util.RemoteFetcher;
 
 import com.apicatalog.jsonld.loader.DocumentLoader;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -159,5 +160,30 @@ public abstract class VCInspector extends Inspector {
 		public static final String VNF_PRIVATE_KEY = "VNF_PRIVATE_KEY";
 		public static final String VNF_CONTACT_ADDRESS = "VNF_CONTACT_ADDRESS";
 		public static final String VNF_BURNER_DID = "VNF_BURNER_DID";
+		/** A {@link RemoteFetcher} for documents referenced by the credential. */
+		public static final String REMOTE_FETCHER = "REMOTE_FETCHER";
+		/** An {@link org.apache.http.client.HttpClient} for requests to the universal DID resolver. */
+		public static final String DID_RESOLUTION_HTTP_CLIENT = "DID_RESOLUTION_HTTP_CLIENT";
+	}
+
+	/**
+	 * @return the injected {@link InjectionKeys#REMOTE_FETCHER}, or {@code null}
+	 */
+	protected RemoteFetcher remoteFetcher() {
+		return getInjectedObject(InjectionKeys.REMOTE_FETCHER);
+	}
+
+	/**
+	 * Passes the {@link InjectionKeys#REMOTE_FETCHER} and {@link InjectionKeys#DID_RESOLUTION_HTTP_CLIENT}
+	 * injected into {@code parent}, if any, to a sub-inspector builder.
+	 */
+	public static <B extends Inspector.Builder<B>> B inheritRemoteAccess(Inspector parent, B builder) {
+		for (String key : List.of(InjectionKeys.REMOTE_FETCHER, InjectionKeys.DID_RESOLUTION_HTTP_CLIENT)) {
+			Object value = parent.getInjectedObject(key);
+			if (value != null) {
+				builder.inject(key, value);
+			}
+		}
+		return builder;
 	}
 }

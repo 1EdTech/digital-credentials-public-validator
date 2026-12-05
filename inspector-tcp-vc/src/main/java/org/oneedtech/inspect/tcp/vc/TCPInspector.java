@@ -143,7 +143,7 @@ public class TCPInspector extends VCInspector {
         obInspectorBuilder =
             obInspectorBuilder.inject(DID_RESOLUTION_SERVICE_URL, this.didResolutionUrl);
       }
-      OB30Inspector obInspector = obInspectorBuilder.build();
+      OB30Inspector obInspector = inheritRemoteAccess(this, obInspectorBuilder).build();
 
       CLR20Inspector.Builder clrInspectorBuilder = new CLR20Inspector.Builder()
         .inject(VNF_CONFIG, this.vnConfig);
@@ -151,7 +151,7 @@ public class TCPInspector extends VCInspector {
         clrInspectorBuilder =
             clrInspectorBuilder.inject(DID_RESOLUTION_SERVICE_URL, this.didResolutionUrl);
       }
-      CLR20Inspector clrInspector = clrInspectorBuilder.build();
+      CLR20Inspector clrInspector = inheritRemoteAccess(this, clrInspectorBuilder).build();
 
       for (int i = 0; i < verifications.size(); i++) {
         JsonNode node = verifications.get(i);
