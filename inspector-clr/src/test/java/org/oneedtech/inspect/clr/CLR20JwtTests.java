@@ -25,6 +25,8 @@ import org.oneedtech.inspect.core.probe.Outcome;
 import org.oneedtech.inspect.core.probe.json.JsonSchemaProbe;
 import org.oneedtech.inspect.core.report.Report;
 import org.oneedtech.inspect.core.report.ReportItem;
+import org.oneedtech.inspect.schema.Catalog;
+import org.oneedtech.inspect.schema.SchemaKey;
 import org.oneedtech.inspect.util.resource.ResourceType;
 import org.oneedtech.inspect.util.resource.StringResource;
 import org.oneedtech.inspect.vc.probe.CredentialParseProbe;
@@ -38,7 +40,7 @@ import com.google.common.io.CharSource;
 
 /** CLRs with a JWT proof, and the proofs of what is nested in them. */
 class CLR20JwtTests {
-	private static final String NESTED_BADGE_LOCATION = "$.credentialSubject.verifiableCredential[0]";
+	private static final String NESTED_CREDENTIAL_LOCATION = "$.credentialSubject.verifiableCredential[0]";
 	private static CLR20Inspector inspector;
 
 	@BeforeAll
@@ -89,7 +91,7 @@ class CLR20JwtTests {
 		assertValid(inspector.run(asResource(sign(unsignedClrNesting(intact), PayloadShape.WHOLE_PAYLOAD))));
 		assertOnlyProblem(
 				inspector.run(asResource(sign(unsignedClrNesting(tampered), PayloadShape.WHOLE_PAYLOAD))),
-				ExternalProofProbe.ID, NESTED_BADGE_LOCATION);
+				ExternalProofProbe.ID, NESTED_CREDENTIAL_LOCATION);
 	}
 
 	@Test
@@ -100,7 +102,7 @@ class CLR20JwtTests {
 
 		assertProblems(noJws, JsonSchemaProbe.ID, CredentialParseProbe.ID);
 		assertTrue(problems(noJws).get(1).toString().contains("invalid jwt: it must have three parts"), problems(noJws).toString());
-		assertOnlyProblem(noJson, CredentialParseProbe.ID, NESTED_BADGE_LOCATION);
+		assertOnlyProblem(noJson, CredentialParseProbe.ID, NESTED_CREDENTIAL_LOCATION);
 		assertOnlyProblem(noJson, CredentialParseProbe.ID, "invalid jwt: its payload is not base64url-encoded JSON");
 	}
 
@@ -124,11 +126,37 @@ class CLR20JwtTests {
 	}
 
 	@Test
+	void testNestedValueThatIsNeitherAStringNorACredentialGivesClearMessage() throws Exception {
+		//the schema accepts this one, because it allows a map of languages wherever it allows a string
+		ObjectNode clr = unsignedClrNesting();
+		clr.withObject("/credentialSubject").withArray("verifiableCredential")
+				.addObject().put("en", sign(unsignedBadge(), PayloadShape.WHOLE_PAYLOAD));
+
+		Report report = inspector.run(asResource(sign(clr, PayloadShape.WHOLE_PAYLOAD)));
+
+		assertOnlyProblem(report, CredentialParseProbe.ID, NESTED_CREDENTIAL_LOCATION);
+		assertOnlyProblem(report, CredentialParseProbe.ID, "it has no @context");
+	}
+
+	@Test
+	void testDeclaredSchemasThatForbidNestedStringsAreNotRun() throws Exception {
+		for (SchemaKey declared : List.of(Catalog.CLR_20_CLRCREDENTIAL_JSON, Catalog.CLR_20_ANY_CLRCREDENTIAL_JSON)) {
+			ObjectNode clr = unsignedClr();
+			clr.putObject("credentialSchema")
+					.put("id", declared.getCanonicalURI())
+					.put("type", "1EdTechJsonSchemaValidator2019");
+
+			assertValid(inspector.run(asResource(sign(clr, PayloadShape.WHOLE_PAYLOAD))));
+		}
+	}
+
+	@Test
 	void testEmbeddedProofOfNestedObjectIsStillVerified() throws Exception {
 		ObjectNode tampered = unsignedClrWithBadgeObject();
 		nestedBadge(tampered).put("name", "Tampered Badge");
 		ObjectNode withoutProof = unsignedClrWithBadgeObject();
 		nestedBadge(withoutProof).remove("proof");
+		//the JWT of an endorsement must not be taken as the proof of the nested badge
 		tampered.withArray("endorsementJwt").add(sign(unsignedEndorsement(), PayloadShape.VC_CLAIM));
 
 		for (PayloadShape shape : PayloadShape.values()) {

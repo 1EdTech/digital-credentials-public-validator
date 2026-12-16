@@ -276,7 +276,11 @@ public class VerifiableCredential extends Credential {
   public static class Builder extends Credential.Builder<VerifiableCredential> {
     @Override
     public VerifiableCredential build() {
-      VCVersion version = VCVersion.of(getJsonData().get("@context"));
+      JsonNode context = getJsonData().get("@context");
+      if (context == null) {
+        throw new IllegalArgumentException("not a credential: it has no @context");
+      }
+      VCVersion version = VCVersion.of(context);
 
       return new VerifiableCredential(getResource(), getJsonData(), getJwt(), version.schemas, version);
     }

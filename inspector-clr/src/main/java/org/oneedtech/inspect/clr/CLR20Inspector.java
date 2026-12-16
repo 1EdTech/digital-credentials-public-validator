@@ -142,16 +142,19 @@ public class CLR20Inspector extends VCInspector {
 			}
 
 			//canonical schema
-			SchemaKey credentialSchema = clr.getSchemaKey().orElseThrow();
-			SchemaKey schema = isJwtPayload(clr) ? Catalog.CLR_20_CLRCREDENTIALJWTPAYLOAD_JSON : credentialSchema;
+			boolean hasJwtPayloadModel = hasJwtPayloadModel(clr);
+			SchemaKey schema = hasJwtPayloadModel ? Catalog.CLR_20_CLRCREDENTIALJWTPAYLOAD_JSON : clr.getSchemaKey().orElseThrow();
 			probeCount++;
 			accumulator.add(new JsonSchemasProbe(schema).run(clr, ctx));
 			if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
 
 			// inline schema. A JWT payload keeps the credentialSchema of the ClrCredential it was made from,
-			// which can't be met once the nested credentials are compact JWS strings, so skip that one too.
+			// which can't be met once the nested credentials are compact JWS strings, so skip those too.
+			List<SchemaKey> skippedSchemas = hasJwtPayloadModel
+					? List.of(schema, Catalog.CLR_20_CLRCREDENTIAL_JSON, Catalog.CLR_20_ANY_CLRCREDENTIAL_JSON)
+					: List.of(schema);
 			probeCount++;
-			accumulator.add(new InlineJsonSchemaProbe(List.of(schema, credentialSchema)).run(clr.getJson(), ctx));
+			accumulator.add(new InlineJsonSchemaProbe(skippedSchemas).run(clr.getJson(), ctx));
 			if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
 
 			//credentialSubject
@@ -235,17 +238,12 @@ public class CLR20Inspector extends VCInspector {
 						? new StringResource(CharSource.wrap(node.asText()), systemId, ResourceType.JWT)
 						: new StringResource(CharSource.wrap(node.toString()), systemId, ResourceType.JSON);
 				RunContext vcCtx = newContext(vcr, mapper, jsonPath, didResolver);
-				VerifiableCredential vc;
-				if(node.isTextual()) {
-					probeCount++;
-					ReportItems parsed = new CredentialParseProbe().run(vcr, vcCtx);
-					accumulator.add(parsed);
-					if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
-					if(broken(List.of(parsed), true)) continue; //nothing to check in this one
-					vc = vcCtx.getGeneratedObject(VerifiableCredential.ID);
-				} else {
-					vc = new VerifiableCredential.Builder().resource(vcr).jsonData(node).build();
-				}
+				probeCount++;
+				ReportItems parsed = new CredentialParseProbe().run(vcr, vcCtx);
+				accumulator.add(parsed);
+				if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
+				if(broken(List.of(parsed), true)) continue; //nothing to check in this one
+				VerifiableCredential vc = vcCtx.getGeneratedObject(VerifiableCredential.ID);
 
 				if(vc.getCredentialType() == Type.AchievementCredential) {
 					Report report = obInspector.run(vcr, Map.of(CREDENTIAL_KEY, vc));
@@ -296,7 +294,7 @@ public class CLR20Inspector extends VCInspector {
 	 * Whether the CLR has the ClrCredentialJwtPayload data model, where nested credentials must be
 	 * compact JWS strings. That model only exists for VC 2.0.
 	 */
-	private static boolean isJwtPayload(VerifiableCredential clr) {
+	private static boolean hasJwtPayloadModel(VerifiableCredential clr) {
 		return clr.getProofType() == EXTERNAL && clr.getVersion() == VCVersion.VCDMv2p0;
 	}
 
