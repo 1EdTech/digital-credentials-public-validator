@@ -39,7 +39,8 @@ public abstract class PayloadParser {
 
 	/**
 	 * Decode as per https://www.imsglobal.org/spec/ob/v3p0/#jwt-proof
-	 * @return The decoded JSON String
+	 * @return The decoded credential
+	 * @throws IllegalArgumentException if the JWT has no credential in the expected place
 	 */
 	public static JsonNode fromJwt(String jwt, RunContext context) throws Exception {
 		List<String> parts = Splitter.on('.').splitToList(jwt);
@@ -59,11 +60,24 @@ public abstract class PayloadParser {
 			return outerPayload;
 		}
 		JsonNode vcNode = outerPayload.get(nodeName);
-		if (vcNode == null && (Boolean) context.get(Key.JWT_CREDENTIAL_ALLOW_WHOLE_PAYLOAD)) {
-			return outerPayload;
+		if (vcNode != null) {
+			if (!isCredential(vcNode)) {
+				throw new IllegalArgumentException("The `" + nodeName + "` claim of the JWT payload is not a credential: it has no @context");
+			}
+			return vcNode;
 		}
+		//an unset option means that the whole payload is not allowed
+		if (!Boolean.TRUE.equals(context.get(Key.JWT_CREDENTIAL_ALLOW_WHOLE_PAYLOAD))) {
+			throw new IllegalArgumentException("JWT payload has no `" + nodeName + "` claim");
+		}
+		if (!isCredential(outerPayload)) {
+			throw new IllegalArgumentException("JWT payload has no `" + nodeName + "` claim and is not a credential itself: it has no @context");
+		}
+		return outerPayload;
+	}
 
-		return vcNode;
+	private static boolean isCredential(JsonNode node) {
+		return node.hasNonNull("@context");
 	}
 
 	/**
