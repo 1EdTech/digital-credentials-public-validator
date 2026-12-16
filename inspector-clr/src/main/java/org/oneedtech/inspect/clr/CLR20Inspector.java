@@ -26,6 +26,7 @@ import org.oneedtech.inspect.core.probe.RunContext.Key;
 import org.oneedtech.inspect.core.probe.json.JsonPathEvaluator;
 import org.oneedtech.inspect.core.report.Report;
 import org.oneedtech.inspect.core.report.ReportItems;
+import org.oneedtech.inspect.schema.Catalog;
 import org.oneedtech.inspect.schema.JsonSchemaCache;
 import org.oneedtech.inspect.schema.SchemaKey;
 import org.oneedtech.inspect.util.json.ObjectMapperCache;
@@ -117,18 +118,7 @@ public class CLR20Inspector extends VCInspector {
 		}
       	DidResolver didResolver = new SimpleDidResolver(this.didResolutionUrl, velocityNetworkDidResolver);
 
-		RunContext ctx = new RunContext.Builder()
-				.put(this)
-				.put(resource)
-				.put(Key.JACKSON_OBJECTMAPPER, mapper)
-				.put(Key.JSONPATH_EVALUATOR, jsonPath)
-				.put(Key.GENERATED_OBJECT_BUILDER, new VerifiableCredential.Builder())
-				.put(Key.PNG_CREDENTIAL_KEY, PngParser.Keys.CLR20)
-				.put(Key.SVG_CREDENTIAL_QNAME, SvgParser.QNames.CLR20)
-				.put(Key.JWT_CREDENTIAL_NODE_NAME, VerifiableCredential.JWT_NODE_NAME)
-				.put(Key.JWT_CREDENTIAL_ALLOW_WHOLE_PAYLOAD, VerifiableCredential.JWT_ALLOW_WHOLE_PAYLOAD)
-				.put(RunContextKey.DID_RESOLVER, didResolver)
-				.build();
+		RunContext ctx = newContext(resource, mapper, jsonPath, didResolver);
 
 		List<ReportItems> accumulator = new ArrayList<>();
 		int probeCount = 0;
@@ -156,9 +146,13 @@ public class CLR20Inspector extends VCInspector {
 			accumulator.add(new JsonSchemasProbe(schema).run(clr, ctx));
 			if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
 
-			// inline schema
+			// inline schema. A JWT payload keeps the credentialSchema of the ClrCredential it was made from,
+			// which can't be met once the nested credentials are compact JWS strings, so skip those too.
+			List<SchemaKey> skippedSchemas = schema.equals(Catalog.CLR_20_CLRCREDENTIALJWTPAYLOAD_JSON)
+					? List.of(schema, Catalog.CLR_20_CLRCREDENTIAL_JSON, Catalog.CLR_20_ANY_CLRCREDENTIAL_JSON)
+					: List.of(schema);
 			probeCount++;
-			accumulator.add(new InlineJsonSchemaProbe(schema).run(clr.getJson(), ctx));
+			accumulator.add(new InlineJsonSchemaProbe(skippedSchemas).run(clr.getJson(), ctx));
 			if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
 
 			//credentialSubject
@@ -237,13 +231,27 @@ public class CLR20Inspector extends VCInspector {
 				JsonNode node = vcs.get(i);
 				String systemId = new StringBuilder().append(resource.getID()).append('/')
 						.append(path).append('[').append(i).append(']').toString();
-				Resource vcr = new StringResource(CharSource.wrap(node.toString()), systemId, ResourceType.JSON);
-				VerifiableCredential vc = new VerifiableCredential.Builder().resource(vcr).jsonData(node).build();
+				//a string is a compact JWS
+				Resource vcr = node.isTextual()
+						? new StringResource(CharSource.wrap(node.asText()), systemId, ResourceType.JWT)
+						: new StringResource(CharSource.wrap(node.toString()), systemId, ResourceType.JSON);
+				RunContext vcCtx = newContext(vcr, mapper, jsonPath, didResolver);
+				probeCount++;
+				ReportItems parsed = new CredentialParseProbe().run(vcr, vcCtx);
+				accumulator.add(parsed);
+				if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
+				if(broken(List.of(parsed), true)) continue; //nothing to check in this one
+				VerifiableCredential vc = vcCtx.getGeneratedObject(VerifiableCredential.ID);
 
 				if(vc.getCredentialType() == Type.AchievementCredential) {
 					Report report = obInspector.run(vcr, Map.of(CREDENTIAL_KEY, vc));
 					probeCount += report.getSummary().getTotalRun();
 					accumulator.add(report);
+					if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
+				} else if(vc.getProofType() == EXTERNAL) {
+					//no inspector for this type here, but its signature can be verified
+					probeCount++;
+					accumulator.add(new ExternalProofProbe(false).run(vc, vcCtx));
 					if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
 				} else {
 					//TODO run generic proof check using iron?
@@ -265,7 +273,20 @@ public class CLR20Inspector extends VCInspector {
         return new Report(ctx, new ReportItems(accumulator), probeCount);
     }
 
-
+	private RunContext newContext(Resource resource, ObjectMapper mapper, JsonPathEvaluator jsonPath, DidResolver didResolver) {
+		return new RunContext.Builder()
+				.put(this)
+				.put(resource)
+				.put(Key.JACKSON_OBJECTMAPPER, mapper)
+				.put(Key.JSONPATH_EVALUATOR, jsonPath)
+				.put(Key.GENERATED_OBJECT_BUILDER, new VerifiableCredential.Builder())
+				.put(Key.PNG_CREDENTIAL_KEY, PngParser.Keys.CLR20)
+				.put(Key.SVG_CREDENTIAL_QNAME, SvgParser.QNames.CLR20)
+				.put(Key.JWT_CREDENTIAL_NODE_NAME, VerifiableCredential.JWT_NODE_NAME)
+				.put(Key.JWT_CREDENTIAL_ALLOW_WHOLE_PAYLOAD, VerifiableCredential.JWT_ALLOW_WHOLE_PAYLOAD)
+				.put(RunContextKey.DID_RESOLVER, didResolver)
+				.build();
+	}
 
 	public static class Builder extends VCInspector.Builder<CLR20Inspector.Builder> {
 		@SuppressWarnings("unchecked")

@@ -14,6 +14,7 @@ import org.oneedtech.inspect.util.resource.ResourceType;
 import org.oneedtech.inspect.vc.Credential;
 import org.oneedtech.inspect.vc.resource.UriResourceFactory;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Splitter;
@@ -40,21 +41,25 @@ public abstract class PayloadParser {
 	/**
 	 * Decode as per https://www.imsglobal.org/spec/ob/v3p0/#jwt-proof
 	 * @return The decoded credential
-	 * @throws IllegalArgumentException if the JWT has no credential in the expected place
+	 * @throws IllegalArgumentException if it is not a JWT, or has no credential in the expected place
 	 */
 	public static JsonNode fromJwt(String jwt, RunContext context) throws Exception {
 		List<String> parts = Splitter.on('.').splitToList(jwt);
-		if(parts.size() != 3) throw new IllegalArgumentException("invalid jwt");
+		if(parts.size() != 3) throw new IllegalArgumentException("invalid jwt: it must have three parts separated by periods");
 
 		final Decoder decoder = Base64.getUrlDecoder();
 		/*
 		 * For this step we are only deserializing the stored badge out of the payload.
 		 * The entire jwt is stored separately for signature verification later.
 		 */
-		String jwtPayload = new String(decoder.decode(parts.get(1)));
+		JsonNode outerPayload;
+		try {
+			outerPayload = fromString(new String(decoder.decode(parts.get(1))), context);
+		} catch (IllegalArgumentException | JsonProcessingException e) {
+			throw new IllegalArgumentException("invalid jwt: its payload is not base64url-encoded JSON", e);
+		}
 
-		//Deserialize and fetch the credential node from the object
-		JsonNode outerPayload = fromString(jwtPayload, context);
+		//Fetch the credential node from the object
 		String nodeName = (String) context.get(Key.JWT_CREDENTIAL_NODE_NAME);
 		if (isBlank(nodeName)) {
 			return outerPayload;
