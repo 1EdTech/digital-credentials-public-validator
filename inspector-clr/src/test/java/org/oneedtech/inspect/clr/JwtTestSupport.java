@@ -86,6 +86,12 @@ final class JwtTestSupport {
 		return endorsement;
 	}
 
+	/** An endorsement with a valid embedded proof. */
+	static ObjectNode endorsementWithProof() throws Exception {
+		return (ObjectNode) MAPPER.readTree(
+				Samples.CLR20.JSON.ENDORSEMENT_VALID.asFileResource().asByteSource().read());
+	}
+
 	static Resource asResource(String jwt) {
 		return new StringResource(CharSource.wrap(jwt), "clr.jwt", ResourceType.JWT);
 	}
