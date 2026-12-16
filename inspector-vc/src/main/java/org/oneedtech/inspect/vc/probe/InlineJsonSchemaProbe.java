@@ -23,15 +23,22 @@ import com.fasterxml.jackson.databind.JsonNode;
 public class InlineJsonSchemaProbe extends Probe<JsonNode> {
 	private static final Set<String> types = Set.of("1EdTechJsonSchemaValidator2019");
 	private static final Map<String, SchemaKey> localSchemas = new ConcurrentHashMap<>();
-	private SchemaKey skip;
+	private final List<SchemaKey> skip;
 
 	public InlineJsonSchemaProbe() {
-		super(ID, TITLE);
+		this(List.of());
 	}
 
 	public InlineJsonSchemaProbe(SchemaKey skip) {
+		this(List.of(skip));
+	}
+
+	/**
+	 * @param skip schemas not to run when the credential declares them, e.g. because they were run already
+	 */
+	public InlineJsonSchemaProbe(List<SchemaKey> skip) {
 		super(ID, TITLE);
-		this.skip = skip;
+		this.skip = List.copyOf(skip);
 	}
 
 	@Override
@@ -52,7 +59,7 @@ public class InlineJsonSchemaProbe extends Probe<JsonNode> {
 			if(idNode == null) continue;
 			String id = idNode.asText().strip();
 			if(ioErrors.contains(id)) continue;
-			if(equals(skip, id)) continue;
+			if(skip.stream().anyMatch(key -> key.getCanonicalURI().equals(id))) continue;
 			try {
 				SchemaKey local = localSchemas.get(id);
 				JsonSchemaProbe probe = local != null ? new JsonSchemaProbe(local) : new JsonSchemaProbe(id);
@@ -74,11 +81,6 @@ public class InlineJsonSchemaProbe extends Probe<JsonNode> {
 	 */
 	public static void registerLocalSchema(SchemaKey key) {
 		localSchemas.put(key.getCanonicalURI(), key);
-	}
-
-	private boolean equals(SchemaKey key, String id) {
-		if(key == null) return false;
-		return key.getCanonicalURI().equals(id);
 	}
 
 	public static final String ID = InlineJsonSchemaProbe.class.getSimpleName();

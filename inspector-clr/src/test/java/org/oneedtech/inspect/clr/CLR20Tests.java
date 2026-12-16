@@ -5,7 +5,6 @@ import static org.oneedtech.inspect.test.Assertions.assertValid;
 import static org.oneedtech.inspect.test.Assertions.assertWarning;
 
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.oneedtech.inspect.core.Inspector;
 import org.oneedtech.inspect.core.Inspector.Behavior;
@@ -58,14 +57,4 @@ public class CLR20Tests {
 	// 		assertValid(report);
 	// 	});
 	// }
-
-	@Disabled
-	@Test
-	void testSimpleJWTValid() {
-		assertDoesNotThrow(()->{
-			Report report = validator.run(Samples.CLR20.JSON.SIMPLE_JWT.asFileResource());
-			if(verbose) PrintHelper.print(report, true);
-			assertValid(report);
-		});
-	}
 }

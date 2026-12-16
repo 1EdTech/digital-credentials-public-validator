@@ -5,7 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.oneedtech.inspect.clr.JwtTestSupport.asResource;
 import static org.oneedtech.inspect.clr.JwtTestSupport.nestedBadge;
 import static org.oneedtech.inspect.clr.JwtTestSupport.sign;
+import static org.oneedtech.inspect.clr.JwtTestSupport.unsignedBadge;
 import static org.oneedtech.inspect.clr.JwtTestSupport.unsignedClr;
+import static org.oneedtech.inspect.clr.JwtTestSupport.unsignedClrNesting;
+import static org.oneedtech.inspect.clr.JwtTestSupport.unsignedClrWithBadgeObject;
 import static org.oneedtech.inspect.clr.JwtTestSupport.unsignedEndorsement;
 import static org.oneedtech.inspect.clr.JwtTestSupport.withSignatureOf;
 import static org.oneedtech.inspect.test.Assertions.assertInvalid;
@@ -19,14 +22,19 @@ import org.junit.jupiter.api.Test;
 import org.oneedtech.inspect.clr.JwtTestSupport.PayloadShape;
 import org.oneedtech.inspect.core.Inspector.Behavior;
 import org.oneedtech.inspect.core.probe.Outcome;
+import org.oneedtech.inspect.core.probe.json.JsonSchemaProbe;
 import org.oneedtech.inspect.core.report.Report;
 import org.oneedtech.inspect.core.report.ReportItem;
+import org.oneedtech.inspect.util.resource.ResourceType;
+import org.oneedtech.inspect.util.resource.StringResource;
 import org.oneedtech.inspect.vc.probe.CredentialParseProbe;
 import org.oneedtech.inspect.vc.probe.EmbeddedProofProbe;
 import org.oneedtech.inspect.vc.probe.ExternalProofProbe;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.google.common.io.CharSource;
 
 /** CLRs with a JWT proof, and the proofs of what is nested in them. */
 class CLR20JwtTests {
@@ -42,41 +50,112 @@ class CLR20JwtTests {
 	}
 
 	@Test
-	void testVcClaimWithIntactNestedBadgeIsValid() throws Exception {
-		assertValid(inspector.run(asResource(sign(unsignedClr(), PayloadShape.VC_CLAIM))));
+	void testNestedJwsIsValidInBothPayloadShapes() throws Exception {
+		for (PayloadShape clrShape : PayloadShape.values()) {
+			for (PayloadShape badgeShape : PayloadShape.values()) {
+				ObjectNode clr = unsignedClrNesting(sign(unsignedBadge(), badgeShape));
+
+				assertValid(inspector.run(asResource(sign(clr, clrShape))));
+			}
+		}
 	}
 
 	@Test
-	void testVcClaimWithTamperedNestedBadgeIsInvalid() throws Exception {
-		ObjectNode clr = unsignedClrWithTamperedBadge();
+	void testSingleNestedJwsOutsideAnArrayIsValid() throws Exception {
+		ObjectNode clr = unsignedClr();
+		((ObjectNode) clr.get("credentialSubject"))
+				.put("verifiableCredential", sign(unsignedBadge(), PayloadShape.WHOLE_PAYLOAD));
+
+		assertValid(inspector.run(asResource(sign(clr, PayloadShape.WHOLE_PAYLOAD))));
+	}
+
+	@Test
+	void testNestedJwsWithBadSignatureIsInvalidInBothPayloadShapes() throws Exception {
+		for (PayloadShape shape : PayloadShape.values()) {
+			String intact = sign(unsignedBadge(), shape);
+			ObjectNode clr = unsignedClrNesting(intact, withSignatureOf(intact, sign(unsignedEndorsement(), shape)));
+
+			Report report = inspector.run(asResource(sign(clr, shape)));
+
+			assertOnlyProblem(report, ExternalProofProbe.ID, "$.credentialSubject.verifiableCredential[1]");
+		}
+	}
+
+	@Test
+	void testNestedJwsOfAnotherCredentialTypeWithBadSignatureIsInvalid() throws Exception {
+		String intact = sign(unsignedEndorsement(), PayloadShape.WHOLE_PAYLOAD);
+		String tampered = withSignatureOf(intact, sign(unsignedBadge(), PayloadShape.WHOLE_PAYLOAD));
+
+		assertValid(inspector.run(asResource(sign(unsignedClrNesting(intact), PayloadShape.WHOLE_PAYLOAD))));
+		assertOnlyProblem(
+				inspector.run(asResource(sign(unsignedClrNesting(tampered), PayloadShape.WHOLE_PAYLOAD))),
+				ExternalProofProbe.ID, NESTED_BADGE_LOCATION);
+	}
+
+	@Test
+	void testNestedStringThatIsNotAJwsGivesClearMessage() throws Exception {
+		//the schema only looks at the characters, so it accepts the second one
+		Report noJws = inspector.run(asResource(sign(unsignedClrNesting("not a jws"), PayloadShape.WHOLE_PAYLOAD)));
+		Report noJson = inspector.run(asResource(sign(unsignedClrNesting("YQ.YQ.YQ"), PayloadShape.WHOLE_PAYLOAD)));
+
+		assertProblems(noJws, JsonSchemaProbe.ID, CredentialParseProbe.ID);
+		assertTrue(problems(noJws).get(1).toString().contains("invalid jwt: it must have three parts"), problems(noJws).toString());
+		assertOnlyProblem(noJson, CredentialParseProbe.ID, NESTED_BADGE_LOCATION);
+		assertOnlyProblem(noJson, CredentialParseProbe.ID, "invalid jwt: its payload is not base64url-encoded JSON");
+	}
+
+	@Test
+	void testCredentialsAfterANestedStringThatIsNotAJwsAreStillChecked() throws Exception {
+		String intact = sign(unsignedBadge(), PayloadShape.WHOLE_PAYLOAD);
+		String tampered = withSignatureOf(intact, sign(unsignedEndorsement(), PayloadShape.WHOLE_PAYLOAD));
+
+		Report report = inspector.run(asResource(sign(unsignedClrNesting("YQ.YQ.YQ", tampered), PayloadShape.WHOLE_PAYLOAD)));
+
+		assertProblems(report, CredentialParseProbe.ID, ExternalProofProbe.ID);
+	}
+
+	@Test
+	void testNestedObjectIsInvalidInBothPayloadShapes() throws Exception {
+		for (PayloadShape shape : PayloadShape.values()) {
+			Report report = inspector.run(asResource(sign(unsignedClrWithBadgeObject(), shape)));
+
+			assertOnlyProblem(report, JsonSchemaProbe.ID, "clrcredentialjwtpayload_schema.json");
+		}
+	}
+
+	@Test
+	void testEmbeddedProofOfNestedObjectIsStillVerified() throws Exception {
+		ObjectNode tampered = unsignedClrWithBadgeObject();
+		nestedBadge(tampered).put("name", "Tampered Badge");
+		ObjectNode withoutProof = unsignedClrWithBadgeObject();
+		nestedBadge(withoutProof).remove("proof");
+		tampered.withArray("endorsementJwt").add(sign(unsignedEndorsement(), PayloadShape.VC_CLAIM));
+
+		for (PayloadShape shape : PayloadShape.values()) {
+			assertProblems(inspector.run(asResource(sign(tampered, shape))), JsonSchemaProbe.ID, EmbeddedProofProbe.ID);
+			assertProblems(inspector.run(asResource(sign(withoutProof, shape))), JsonSchemaProbe.ID, EmbeddedProofProbe.ID);
+		}
+	}
+
+	@Test
+	void testVc11ClrWithNestedJwsIsInvalid() throws Exception {
+		ObjectNode clr = unsignedClr();
+		((ArrayNode) clr.get("@context")).set(0, "https://www.w3.org/2018/credentials/v1");
+		clr.set("issuanceDate", clr.remove("validFrom"));
 
 		Report report = inspector.run(asResource(sign(clr, PayloadShape.VC_CLAIM)));
 
-		assertNestedBadgeProofError(report);
+		assertInvalid(report);
+		assertTrue(errors(report).stream().allMatch(item -> item.toString().contains(JsonSchemaProbe.ID)), errors(report).toString());
 	}
 
 	@Test
-	void testWholePayloadWithIntactNestedBadgeIsValid() throws Exception {
-		assertValid(inspector.run(asResource(sign(unsignedClr(), PayloadShape.WHOLE_PAYLOAD))));
-	}
-
-	@Test
-	void testWholePayloadWithTamperedNestedBadgeIsInvalid() throws Exception {
-		ObjectNode clr = unsignedClrWithTamperedBadge();
-
-		Report report = inspector.run(asResource(sign(clr, PayloadShape.WHOLE_PAYLOAD)));
-
-		assertNestedBadgeProofError(report);
-	}
-
-	@Test
-	void testNestedBadgeWithoutProofIsInvalid() throws Exception {
+	void testClrWithEmbeddedProofCannotNestAJws() throws Exception {
 		ObjectNode clr = unsignedClr();
-		nestedBadge(clr).remove("proof");
 
-		Report report = inspector.run(asResource(sign(clr, PayloadShape.WHOLE_PAYLOAD)));
+		Report report = inspector.run(new StringResource(CharSource.wrap(clr.toString()), "clr.json", ResourceType.JSON));
 
-		assertNestedBadgeProofError(report);
+		assertProblems(report, JsonSchemaProbe.ID, EmbeddedProofProbe.ID);
 	}
 
 	@Test
@@ -112,16 +191,6 @@ class CLR20JwtTests {
 	}
 
 	@Test
-	void testTamperedNestedBadgeAfterJwtEndorsementIsInvalid() throws Exception {
-		ObjectNode clr = unsignedClrWithTamperedBadge();
-
-		Report report = inspector.run(asResource(
-				signWithJwtEndorsements(clr, sign(unsignedEndorsement(), PayloadShape.VC_CLAIM))));
-
-		assertNestedBadgeProofError(report);
-	}
-
-	@Test
 	void testJwtWithoutCredentialGivesClearMessage() throws Exception {
 		ObjectNode noCredential = new ObjectMapper().createObjectNode().put("iss", "https://example.edu");
 
@@ -132,12 +201,6 @@ class CLR20JwtTests {
 		assertOnlyProblem(vcClaim, CredentialParseProbe.ID, "The `vc` claim of the JWT payload is not a credential");
 	}
 
-	private static ObjectNode unsignedClrWithTamperedBadge() throws Exception {
-		ObjectNode clr = unsignedClr();
-		nestedBadge(clr).put("name", "Tampered Badge");
-		return clr;
-	}
-
 	private static String signWithJwtEndorsements(ObjectNode clr, String... endorsements) throws Exception {
 		for (String endorsement : endorsements) {
 			clr.withArray("endorsementJwt").add(endorsement);
@@ -145,17 +208,30 @@ class CLR20JwtTests {
 		return sign(clr, PayloadShape.WHOLE_PAYLOAD);
 	}
 
-	private static void assertNestedBadgeProofError(Report report) {
-		assertOnlyProblem(report, EmbeddedProofProbe.ID, NESTED_BADGE_LOCATION);
+	private static void assertOnlyProblem(Report report, String probeId, String expectedText) {
+		assertProblems(report, probeId);
+		assertTrue(problems(report).get(0).toString().contains(expectedText), problems(report).toString());
 	}
 
-	private static void assertOnlyProblem(Report report, String probeId, String expectedText) {
-		List<ReportItem> problems = report.stream()
+	/** The report has exactly one problem from each of these probes, in this order. */
+	private static void assertProblems(Report report, String... probeIds) {
+		List<ReportItem> problems = problems(report);
+		assertEquals(probeIds.length, problems.size(), problems.toString());
+		for (int i = 0; i < probeIds.length; i++) {
+			assertTrue(problems.get(i).toString().contains(probeIds[i]), problems.toString());
+		}
+		assertInvalid(report);
+	}
+
+	private static List<ReportItem> problems(Report report) {
+		return report.stream()
 				.filter(item -> !item.hadOutcome(Outcome.VALID))
 				.collect(Collectors.toList());
-		assertEquals(1, problems.size(), problems.toString());
-		assertTrue(problems.get(0).toString().contains(probeId), problems.toString());
-		assertTrue(problems.get(0).toString().contains(expectedText), problems.toString());
-		assertInvalid(report);
+	}
+
+	private static List<ReportItem> errors(Report report) {
+		return problems(report).stream()
+				.filter(item -> !item.hadOutcome(Outcome.WARNING))
+				.collect(Collectors.toList());
 	}
 }

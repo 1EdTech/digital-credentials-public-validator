@@ -14,6 +14,7 @@ import org.oneedtech.inspect.util.resource.ResourceType;
 import org.oneedtech.inspect.util.resource.StringResource;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.io.CharSource;
 
@@ -32,12 +33,33 @@ final class JwtTestSupport {
 
 	private JwtTestSupport() {}
 
-	/** The simple JSON CLR sample, which nests one badge with an embedded proof, without the CLR's own proof. */
+	/** The simple JSON CLR sample without its own proof, and with its nested badge as a compact JWS string. */
 	static ObjectNode unsignedClr() throws Exception {
+		return unsignedClrNesting(sign(unsignedBadge(), PayloadShape.WHOLE_PAYLOAD));
+	}
+
+	/** An unsigned CLR that nests these strings, in an array. */
+	static ObjectNode unsignedClrNesting(String... nested) throws Exception {
+		ObjectNode clr = unsignedClrWithBadgeObject();
+		ArrayNode credentials = ((ObjectNode) clr.get("credentialSubject")).putArray("verifiableCredential");
+		for (String credential : nested) {
+			credentials.add(credential);
+		}
+		return clr;
+	}
+
+	/** The simple JSON CLR sample without its own proof. Its nested badge is an object with an embedded proof. */
+	static ObjectNode unsignedClrWithBadgeObject() throws Exception {
 		ObjectNode clr = (ObjectNode) MAPPER.readTree(
 				Samples.CLR20.JSON.SIMPLE_JSON.asFileResource().asByteSource().read());
 		clr.remove("proof");
 		return clr;
+	}
+
+	static ObjectNode unsignedBadge() throws Exception {
+		ObjectNode badge = nestedBadge(unsignedClrWithBadgeObject());
+		badge.remove("proof");
+		return badge;
 	}
 
 	static ObjectNode nestedBadge(ObjectNode clr) {
