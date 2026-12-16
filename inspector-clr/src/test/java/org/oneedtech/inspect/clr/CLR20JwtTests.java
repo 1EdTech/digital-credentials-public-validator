@@ -12,6 +12,7 @@ import static org.oneedtech.inspect.clr.JwtTestSupport.unsignedClr;
 import static org.oneedtech.inspect.clr.JwtTestSupport.unsignedClrNesting;
 import static org.oneedtech.inspect.clr.JwtTestSupport.unsignedClrWithBadgeObject;
 import static org.oneedtech.inspect.clr.JwtTestSupport.unsignedEndorsement;
+import static org.oneedtech.inspect.clr.JwtTestSupport.unsignedVc11ClrWithBadgeObject;
 import static org.oneedtech.inspect.clr.JwtTestSupport.withSignatureOf;
 import static org.oneedtech.inspect.test.Assertions.assertInvalid;
 import static org.oneedtech.inspect.test.Assertions.assertValid;
@@ -220,7 +221,7 @@ class CLR20JwtTests {
 	@Test
 	void testVc11NestedObjectIsInvalidInBothPayloadShapes() throws Exception {
 		for (PayloadShape shape : PayloadShape.values()) {
-			Report report = inspector.run(asResource(sign(asVc11(unsignedClrWithBadgeObject()), shape)));
+			Report report = inspector.run(asResource(sign(unsignedVc11ClrWithBadgeObject(), shape)));
 
 			assertOnlyError(report, JsonSchemaProbe.ID, "clrcredentialjwtpayloadv1p1_schema.json");
 		}

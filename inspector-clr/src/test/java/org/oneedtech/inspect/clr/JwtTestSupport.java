@@ -9,6 +9,7 @@ import java.security.Signature;
 import java.security.interfaces.RSAPublicKey;
 import java.util.Base64;
 
+import org.oneedtech.inspect.test.Sample;
 import org.oneedtech.inspect.util.resource.Resource;
 import org.oneedtech.inspect.util.resource.ResourceType;
 import org.oneedtech.inspect.util.resource.StringResource;
@@ -50,10 +51,18 @@ final class JwtTestSupport {
 
 	/** The simple JSON CLR sample without its own proof. Its nested badge is an object with an embedded proof. */
 	static ObjectNode unsignedClrWithBadgeObject() throws Exception {
-		ObjectNode clr = (ObjectNode) MAPPER.readTree(
-				Samples.CLR20.JSON.SIMPLE_JSON.asFileResource().asByteSource().read());
-		clr.remove("proof");
-		return clr;
+		return withoutProof(Samples.CLR20.JSON.SIMPLE_JSON);
+	}
+
+	/** Like unsignedClrWithBadgeObject, but both the CLR and its nested badge are VC 1.1. */
+	static ObjectNode unsignedVc11ClrWithBadgeObject() throws Exception {
+		return withoutProof(Samples.CLR20.JSON.SIMPLE_V1_JSON);
+	}
+
+	private static ObjectNode withoutProof(Sample sample) throws Exception {
+		ObjectNode credential = (ObjectNode) MAPPER.readTree(sample.asFileResource().asByteSource().read());
+		credential.remove("proof");
+		return credential;
 	}
 
 	static ObjectNode unsignedBadge() throws Exception {
