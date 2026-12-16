@@ -118,6 +118,18 @@ class OB30EndorsementTests {
   }
 
   @Test
+  void testJwtEndorsementWithoutCredentialGivesClearMessage() throws Exception {
+    ObjectNode badge = unsignedBadge();
+    badge.withArray("endorsementJwt").add(sign(MAPPER.createObjectNode().put("name", "none")));
+
+    Report report = run(sign(badge));
+
+    assertOnlyProblem(report, CredentialParseProbe.ID, "{badge.jwt/$.endorsementJwt[0]}");
+    assertOnlyProblem(
+        report, CredentialParseProbe.ID, "The `vc` claim of the JWT payload is not a credential");
+  }
+
+  @Test
   void testEndorsementsOfARefreshedBadgeAreNotRefreshedAgain() throws Exception {
     // its signature is bad, but the endorsement it is refreshed from is valid
     ObjectNode endorsement = unsignedEndorsement();

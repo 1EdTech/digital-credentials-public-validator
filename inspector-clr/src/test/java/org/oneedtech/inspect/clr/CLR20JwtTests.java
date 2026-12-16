@@ -245,10 +245,11 @@ class CLR20JwtTests {
 				signWithJwtEndorsements(clr, "YQ.YQ.YQ", withSignatureOf(endorsement, badge))));
 
 		assertProblems(report, CredentialParseProbe.ID, ExternalProofProbe.ID, ExternalProofProbe.ID);
-		assertTrue(problems(report).get(0).toString().contains("{clr.jwt/$.endorsementJwt[0]}"), problems(report).toString());
-		assertTrue(problems(report).get(0).toString().contains("invalid jwt: its payload is not base64url-encoded JSON"), problems(report).toString());
-		assertTrue(problems(report).get(1).toString().contains("{clr.jwt/$.endorsementJwt[1]}"), problems(report).toString());
-		assertTrue(problems(report).get(2).toString().contains(NESTED_CREDENTIAL_LOCATION), problems(report).toString());
+		List<ReportItem> problems = problems(report);
+		assertTrue(problems.get(0).toString().contains("{clr.jwt/$.endorsementJwt[0]}"), problems.toString());
+		assertTrue(problems.get(0).toString().contains("invalid jwt: its payload is not base64url-encoded JSON"), problems.toString());
+		assertTrue(problems.get(1).toString().contains("{clr.jwt/$.endorsementJwt[1]}"), problems.toString());
+		assertTrue(problems.get(2).toString().contains(NESTED_CREDENTIAL_LOCATION), problems.toString());
 		assertEquals(1, seenByUserProbe.size());
 	}
 

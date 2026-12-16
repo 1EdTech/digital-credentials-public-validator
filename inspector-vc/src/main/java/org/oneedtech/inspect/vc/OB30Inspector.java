@@ -291,7 +291,7 @@ public class OB30Inspector extends VCInspector implements SubInspector {
       }
       EndorsementInspector endorsementInspector = endorsementInspectorBuilder.build();
 
-      for (Report report : endorsementInspector.runAll(resource, ob.getJson())) {
+      for (Report report : endorsementInspector.runEndorsementsOf(resource, ob.getJson())) {
         probeCount++;
         accumulator.add(report);
       }

@@ -189,14 +189,15 @@ public class CLR20Inspector extends VCInspector {
 				if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
 			}
 
-			//embedded endorsements, as JSON or as JWT
+			//embedded endorsements, as JSON or as JWT. Those of a nested badge object are included, although the
+			//Open Badges inspector checks them again: nothing else checks those of other nested credentials.
 			EndorsementInspector.Builder endorsementInspectorBuilder = new EndorsementInspector.Builder();
 			if (didResolutionUrl != null) {
 				endorsementInspectorBuilder = endorsementInspectorBuilder.inject(DID_RESOLUTION_SERVICE_URL, didResolutionUrl);
 			}
 			EndorsementInspector endorsementInspector = endorsementInspectorBuilder.build();
 
-			for(Report report : endorsementInspector.runAll(resource, clr.getJson())) {
+			for(Report report : endorsementInspector.runEndorsementsOf(resource, clr.getJson())) {
 				probeCount++;
 				accumulator.add(report);
 			}

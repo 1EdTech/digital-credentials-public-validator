@@ -91,7 +91,7 @@ public class EndorsementInspector extends VCInspector implements SubInspector {
    * @param credential the JSON of that credential
    * @return a report for each endorsement
    */
-  public List<Report> runAll(Resource resource, JsonNode credential) throws Exception {
+  public List<Report> runEndorsementsOf(Resource resource, JsonNode credential) throws Exception {
     List<Report> reports = new ArrayList<>();
     for (Map.Entry<String, JsonNode> found :
         findValuesByPath(credential, "endorsement").entrySet()) {
@@ -137,8 +137,8 @@ public class EndorsementInspector extends VCInspector implements SubInspector {
      * The resource param locates the endorsement in the credential that embeds it, we
      * expect parentObjects to provide a pointer to the JsonNode we should check.
      *
-     * The parent inspector is responsible to decode away possible jwt-ness, so that
-     * what we get here is a verbatim json node.
+     * The caller is responsible to decode away possible jwt-ness, as runEndorsementsOf does,
+     * so that what we get here is a verbatim json node.
      *
      */
 
