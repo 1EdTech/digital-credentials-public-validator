@@ -21,7 +21,7 @@ import com.google.common.io.CharSource;
  * Signs CLRs (and endorsements) as RS256 JWTs while the tests run, with a generated key that is
  * published in the jwk header.
  */
-final class JwtClr {
+final class JwtTestSupport {
 
 	/** Where the credential is in the JWT payload. */
 	enum PayloadShape { VC_CLAIM, WHOLE_PAYLOAD }
@@ -30,7 +30,7 @@ final class JwtClr {
 	private static final Base64.Encoder ENCODER = Base64.getUrlEncoder().withoutPadding();
 	private static final KeyPair KEY_PAIR = generateKeyPair();
 
-	private JwtClr() {}
+	private JwtTestSupport() {}
 
 	/** The simple JSON CLR sample, which nests one badge with an embedded proof, without the CLR's own proof. */
 	static ObjectNode unsignedClr() throws Exception {

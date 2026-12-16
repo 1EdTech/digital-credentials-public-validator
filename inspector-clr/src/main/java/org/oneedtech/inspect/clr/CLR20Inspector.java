@@ -137,7 +137,7 @@ public class CLR20Inspector extends VCInspector {
             //detect type (png, svg, json, jwt) and extract json data
             probeCount++;
             accumulator.add(new CredentialParseProbe().run(resource, ctx));
-            if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
+            if(broken(accumulator, true)) return abort(ctx, accumulator, probeCount);
 
             //we expect the above to place a generated object in the context
 			VerifiableCredential clr = ctx.getGeneratedObject(VerifiableCredential.ID);

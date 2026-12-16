@@ -2,12 +2,12 @@ package org.oneedtech.inspect.clr;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.oneedtech.inspect.clr.JwtClr.asResource;
-import static org.oneedtech.inspect.clr.JwtClr.nestedBadge;
-import static org.oneedtech.inspect.clr.JwtClr.sign;
-import static org.oneedtech.inspect.clr.JwtClr.unsignedClr;
-import static org.oneedtech.inspect.clr.JwtClr.unsignedEndorsement;
-import static org.oneedtech.inspect.clr.JwtClr.withSignatureOf;
+import static org.oneedtech.inspect.clr.JwtTestSupport.asResource;
+import static org.oneedtech.inspect.clr.JwtTestSupport.nestedBadge;
+import static org.oneedtech.inspect.clr.JwtTestSupport.sign;
+import static org.oneedtech.inspect.clr.JwtTestSupport.unsignedClr;
+import static org.oneedtech.inspect.clr.JwtTestSupport.unsignedEndorsement;
+import static org.oneedtech.inspect.clr.JwtTestSupport.withSignatureOf;
 import static org.oneedtech.inspect.test.Assertions.assertInvalid;
 import static org.oneedtech.inspect.test.Assertions.assertValid;
 
@@ -16,24 +16,26 @@ import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.oneedtech.inspect.clr.JwtClr.PayloadShape;
+import org.oneedtech.inspect.clr.JwtTestSupport.PayloadShape;
 import org.oneedtech.inspect.core.Inspector.Behavior;
 import org.oneedtech.inspect.core.probe.Outcome;
 import org.oneedtech.inspect.core.report.Report;
 import org.oneedtech.inspect.core.report.ReportItem;
+import org.oneedtech.inspect.vc.probe.CredentialParseProbe;
 import org.oneedtech.inspect.vc.probe.EmbeddedProofProbe;
 import org.oneedtech.inspect.vc.probe.ExternalProofProbe;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /** CLRs with a JWT proof, and the proofs of what is nested in them. */
 class CLR20JwtTests {
 	private static final String NESTED_BADGE_LOCATION = "$.credentialSubject.verifiableCredential[0]";
-	private static CLR20Inspector validator;
+	private static CLR20Inspector inspector;
 
 	@BeforeAll
 	static void setup() {
-		validator = new CLR20Inspector.Builder()
+		inspector = new CLR20Inspector.Builder()
 				.set(Behavior.TEST_INCLUDE_SUCCESS, true)
 				.set(Behavior.VALIDATOR_FAIL_FAST, false)
 				.build();
@@ -41,30 +43,28 @@ class CLR20JwtTests {
 
 	@Test
 	void testVcClaimWithIntactNestedBadgeIsValid() throws Exception {
-		assertValid(validator.run(asResource(sign(unsignedClr(), PayloadShape.VC_CLAIM))));
+		assertValid(inspector.run(asResource(sign(unsignedClr(), PayloadShape.VC_CLAIM))));
 	}
 
 	@Test
 	void testVcClaimWithTamperedNestedBadgeIsInvalid() throws Exception {
-		ObjectNode clr = unsignedClr();
-		nestedBadge(clr).put("name", "Tampered Badge");
+		ObjectNode clr = unsignedClrWithTamperedBadge();
 
-		Report report = validator.run(asResource(sign(clr, PayloadShape.VC_CLAIM)));
+		Report report = inspector.run(asResource(sign(clr, PayloadShape.VC_CLAIM)));
 
 		assertNestedBadgeProofError(report);
 	}
 
 	@Test
 	void testWholePayloadWithIntactNestedBadgeIsValid() throws Exception {
-		assertValid(validator.run(asResource(sign(unsignedClr(), PayloadShape.WHOLE_PAYLOAD))));
+		assertValid(inspector.run(asResource(sign(unsignedClr(), PayloadShape.WHOLE_PAYLOAD))));
 	}
 
 	@Test
 	void testWholePayloadWithTamperedNestedBadgeIsInvalid() throws Exception {
-		ObjectNode clr = unsignedClr();
-		nestedBadge(clr).put("name", "Tampered Badge");
+		ObjectNode clr = unsignedClrWithTamperedBadge();
 
-		Report report = validator.run(asResource(sign(clr, PayloadShape.WHOLE_PAYLOAD)));
+		Report report = inspector.run(asResource(sign(clr, PayloadShape.WHOLE_PAYLOAD)));
 
 		assertNestedBadgeProofError(report);
 	}
@@ -74,7 +74,7 @@ class CLR20JwtTests {
 		ObjectNode clr = unsignedClr();
 		nestedBadge(clr).remove("proof");
 
-		Report report = validator.run(asResource(sign(clr, PayloadShape.WHOLE_PAYLOAD)));
+		Report report = inspector.run(asResource(sign(clr, PayloadShape.WHOLE_PAYLOAD)));
 
 		assertNestedBadgeProofError(report);
 	}
@@ -84,7 +84,7 @@ class CLR20JwtTests {
 		for (PayloadShape shape : PayloadShape.values()) {
 			String jwt = withSignatureOf(sign(unsignedClr(), shape), sign(unsignedEndorsement(), shape));
 
-			Report report = validator.run(asResource(jwt));
+			Report report = inspector.run(asResource(jwt));
 
 			assertOnlyProblem(report, ExternalProofProbe.ID, "clr.jwt");
 		}
@@ -95,7 +95,7 @@ class CLR20JwtTests {
 		ObjectNode clr = unsignedClr();
 		clr.putArray("endorsement").add(unsignedEndorsement());
 
-		Report report = validator.run(asResource(sign(clr, PayloadShape.WHOLE_PAYLOAD)));
+		Report report = inspector.run(asResource(sign(clr, PayloadShape.WHOLE_PAYLOAD)));
 
 		assertOnlyProblem(report, EmbeddedProofProbe.ID, "clr.jwt");
 	}
@@ -105,21 +105,37 @@ class CLR20JwtTests {
 		String intact = sign(unsignedEndorsement(), PayloadShape.VC_CLAIM);
 		String tampered = withSignatureOf(intact, sign(unsignedClr(), PayloadShape.VC_CLAIM));
 
-		assertValid(validator.run(asResource(signWithJwtEndorsements(unsignedClr(), intact))));
+		assertValid(inspector.run(asResource(signWithJwtEndorsements(unsignedClr(), intact))));
 		assertOnlyProblem(
-				validator.run(asResource(signWithJwtEndorsements(unsignedClr(), tampered, intact))),
+				inspector.run(asResource(signWithJwtEndorsements(unsignedClr(), tampered, intact))),
 				ExternalProofProbe.ID, "clr.jwt");
 	}
 
 	@Test
 	void testTamperedNestedBadgeAfterJwtEndorsementIsInvalid() throws Exception {
-		ObjectNode clr = unsignedClr();
-		nestedBadge(clr).put("name", "Tampered Badge");
+		ObjectNode clr = unsignedClrWithTamperedBadge();
 
-		Report report = validator.run(asResource(
+		Report report = inspector.run(asResource(
 				signWithJwtEndorsements(clr, sign(unsignedEndorsement(), PayloadShape.VC_CLAIM))));
 
 		assertNestedBadgeProofError(report);
+	}
+
+	@Test
+	void testJwtWithoutCredentialGivesClearMessage() throws Exception {
+		ObjectNode noCredential = new ObjectMapper().createObjectNode().put("iss", "https://example.edu");
+
+		Report wholePayload = inspector.run(asResource(sign(noCredential, PayloadShape.WHOLE_PAYLOAD)));
+		Report vcClaim = inspector.run(asResource(sign(noCredential, PayloadShape.VC_CLAIM)));
+
+		assertOnlyProblem(wholePayload, CredentialParseProbe.ID, "JWT payload has no `vc` claim and is not a credential itself");
+		assertOnlyProblem(vcClaim, CredentialParseProbe.ID, "The `vc` claim of the JWT payload is not a credential");
+	}
+
+	private static ObjectNode unsignedClrWithTamperedBadge() throws Exception {
+		ObjectNode clr = unsignedClr();
+		nestedBadge(clr).put("name", "Tampered Badge");
+		return clr;
 	}
 
 	private static String signWithJwtEndorsements(ObjectNode clr, String... endorsements) throws Exception {
@@ -133,13 +149,13 @@ class CLR20JwtTests {
 		assertOnlyProblem(report, EmbeddedProofProbe.ID, NESTED_BADGE_LOCATION);
 	}
 
-	private static void assertOnlyProblem(Report report, String probeId, String location) {
+	private static void assertOnlyProblem(Report report, String probeId, String expectedText) {
 		List<ReportItem> problems = report.stream()
 				.filter(item -> !item.hadOutcome(Outcome.VALID))
 				.collect(Collectors.toList());
 		assertEquals(1, problems.size(), problems.toString());
 		assertTrue(problems.get(0).toString().contains(probeId), problems.toString());
-		assertTrue(problems.get(0).toString().contains(location), problems.toString());
+		assertTrue(problems.get(0).toString().contains(expectedText), problems.toString());
 		assertInvalid(report);
 	}
 }
