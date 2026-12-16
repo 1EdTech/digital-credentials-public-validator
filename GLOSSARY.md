@@ -40,6 +40,12 @@ An entry in a Result Description's `rubricCriterionLevel` list describing one le
 **Achieved Level**:
 The `achievedLevel` value on a Result: a URI that must equal the `id` of a Rubric Criterion Level in the Result's referenced Result Description.
 
+### CLR 2.0
+
+**CLR JWT Payload**:
+The form a VC 2.0 CLR takes when it is secured as a JWT, in which every nested credential must itself be a compact JWS string.
+_Avoid_: JWT CLR (which also covers VC 1.1 CLRs), JWT payload model
+
 ### TrustEd Credentials 1.0
 
 **TrustEd Credential**:

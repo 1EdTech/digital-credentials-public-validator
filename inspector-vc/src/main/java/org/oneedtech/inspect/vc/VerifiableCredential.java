@@ -11,6 +11,7 @@ import static org.oneedtech.inspect.vc.VerifiableCredential.Type.VerifiablePrese
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import org.oneedtech.inspect.schema.Catalog;
@@ -56,6 +57,22 @@ public class VerifiableCredential extends Credential {
 
   public VCVersion getVersion() {
     return version;
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>A VC 2.0 CLR secured as a JWT has its own schema, where nested credentials must be compact
+   * JWS strings. There is no such schema for VC 1.1.
+   */
+  @Override
+  public Optional<SchemaKey> getSchemaKey() {
+    return super.getSchemaKey()
+        .map(
+            key ->
+                getProofType() == ProofType.EXTERNAL && key.equals(Catalog.CLR_20_CLRCREDENTIAL_JSON)
+                    ? Catalog.CLR_20_CLRCREDENTIALJWTPAYLOAD_JSON
+                    : key);
   }
 
   // private static final Map<CredentialEnum, SchemaKey> schemas =

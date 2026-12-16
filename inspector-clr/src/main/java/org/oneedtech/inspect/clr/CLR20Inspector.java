@@ -42,7 +42,6 @@ import org.oneedtech.inspect.vc.OB30Inspector;
 import org.oneedtech.inspect.vc.VCInspector;
 import org.oneedtech.inspect.vc.VerifiableCredential;
 import org.oneedtech.inspect.vc.VerifiableCredential.Type;
-import org.oneedtech.inspect.vc.VerifiableCredential.VCVersion;
 import org.oneedtech.inspect.vc.payload.PngParser;
 import org.oneedtech.inspect.vc.payload.SvgParser;
 import org.oneedtech.inspect.vc.probe.ContextPropertyProbe;
@@ -142,15 +141,14 @@ public class CLR20Inspector extends VCInspector {
 			}
 
 			//canonical schema
-			boolean hasJwtPayloadModel = hasJwtPayloadModel(clr);
-			SchemaKey schema = hasJwtPayloadModel ? Catalog.CLR_20_CLRCREDENTIALJWTPAYLOAD_JSON : clr.getSchemaKey().orElseThrow();
+			SchemaKey schema = clr.getSchemaKey().orElseThrow();
 			probeCount++;
 			accumulator.add(new JsonSchemasProbe(schema).run(clr, ctx));
 			if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
 
 			// inline schema. A JWT payload keeps the credentialSchema of the ClrCredential it was made from,
 			// which can't be met once the nested credentials are compact JWS strings, so skip those too.
-			List<SchemaKey> skippedSchemas = hasJwtPayloadModel
+			List<SchemaKey> skippedSchemas = schema.equals(Catalog.CLR_20_CLRCREDENTIALJWTPAYLOAD_JSON)
 					? List.of(schema, Catalog.CLR_20_CLRCREDENTIAL_JSON, Catalog.CLR_20_ANY_CLRCREDENTIAL_JSON)
 					: List.of(schema);
 			probeCount++;
@@ -288,14 +286,6 @@ public class CLR20Inspector extends VCInspector {
 				.put(Key.JWT_CREDENTIAL_ALLOW_WHOLE_PAYLOAD, VerifiableCredential.JWT_ALLOW_WHOLE_PAYLOAD)
 				.put(RunContextKey.DID_RESOLVER, didResolver)
 				.build();
-	}
-
-	/**
-	 * Whether the CLR has the ClrCredentialJwtPayload data model, where nested credentials must be
-	 * compact JWS strings. That model only exists for VC 2.0.
-	 */
-	private static boolean hasJwtPayloadModel(VerifiableCredential clr) {
-		return clr.getProofType() == EXTERNAL && clr.getVersion() == VCVersion.VCDMv2p0;
 	}
 
 	public static class Builder extends VCInspector.Builder<CLR20Inspector.Builder> {
