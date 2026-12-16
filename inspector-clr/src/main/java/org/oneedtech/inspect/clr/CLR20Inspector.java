@@ -117,16 +117,16 @@ public class CLR20Inspector extends VCInspector {
 		}
       	DidResolver didResolver = new SimpleDidResolver(this.didResolutionUrl, velocityNetworkDidResolver);
 
-		VerifiableCredential.Builder credentialBuilder = new VerifiableCredential.Builder();
 		RunContext ctx = new RunContext.Builder()
 				.put(this)
 				.put(resource)
 				.put(Key.JACKSON_OBJECTMAPPER, mapper)
 				.put(Key.JSONPATH_EVALUATOR, jsonPath)
-				.put(Key.GENERATED_OBJECT_BUILDER, credentialBuilder)
+				.put(Key.GENERATED_OBJECT_BUILDER, new VerifiableCredential.Builder())
 				.put(Key.PNG_CREDENTIAL_KEY, PngParser.Keys.CLR20)
 				.put(Key.SVG_CREDENTIAL_QNAME, SvgParser.QNames.CLR20)
 				.put(Key.JWT_CREDENTIAL_NODE_NAME, VerifiableCredential.JWT_NODE_NAME)
+				.put(Key.JWT_CREDENTIAL_ALLOW_WHOLE_PAYLOAD, VerifiableCredential.JWT_ALLOW_WHOLE_PAYLOAD)
 				.put(RunContextKey.DID_RESOLVER, didResolver)
 				.build();
 
@@ -196,6 +196,9 @@ public class CLR20Inspector extends VCInspector {
 				if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
 			}
 
+			//Each nested credential gets its own builder: a builder keeps the jwt it was given, and
+			//a jwt that isn't the credential's own would be taken as its external proof.
+
 			//embedded endorsements
 			EndorsementInspector.Builder endorsementInspectorBuilder = new EndorsementInspector.Builder();
 			if (didResolutionUrl != null) {
@@ -206,7 +209,7 @@ public class CLR20Inspector extends VCInspector {
 			List<JsonNode> endorsements = asNodeList(clr.getJson(), "$..endorsement", jsonPath);
 			for(JsonNode node : endorsements) {
 				probeCount++;
-				VerifiableCredential endorsement = credentialBuilder.resource(resource).jsonData(node).build();
+				VerifiableCredential endorsement = new VerifiableCredential.Builder().resource(resource).jsonData(node).build();
 				accumulator.add(endorsementInspector.run(resource, Map.of(CREDENTIAL_KEY, endorsement)));
 			}
 
@@ -216,7 +219,7 @@ public class CLR20Inspector extends VCInspector {
 				probeCount++;
 				String jwt = node.asText();
 				JsonNode vcNode = fromJwt(jwt, ctx);
-				VerifiableCredential endorsement = credentialBuilder.resource(resource).jsonData(vcNode).jwt(jwt).build();
+				VerifiableCredential endorsement = new VerifiableCredential.Builder().resource(resource).jsonData(vcNode).jwt(jwt).build();
 				accumulator.add(endorsementInspector.run(resource, Map.of(CREDENTIAL_KEY, endorsement)));
 			}
 
@@ -235,7 +238,7 @@ public class CLR20Inspector extends VCInspector {
 				String systemId = new StringBuilder().append(resource.getID()).append('/')
 						.append(path).append('[').append(i).append(']').toString();
 				Resource vcr = new StringResource(CharSource.wrap(node.toString()), systemId, ResourceType.JSON);
-				VerifiableCredential vc = credentialBuilder.resource(vcr).jsonData(node).build();
+				VerifiableCredential vc = new VerifiableCredential.Builder().resource(vcr).jsonData(node).build();
 
 				if(vc.getCredentialType() == Type.AchievementCredential) {
 					Report report = obInspector.run(vcr, Map.of(CREDENTIAL_KEY, vc));

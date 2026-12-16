@@ -1,0 +1,108 @@
+package org.oneedtech.inspect.clr;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+import java.security.GeneralSecurityException;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.Signature;
+import java.security.interfaces.RSAPublicKey;
+import java.util.Base64;
+
+import org.oneedtech.inspect.util.resource.Resource;
+import org.oneedtech.inspect.util.resource.ResourceType;
+import org.oneedtech.inspect.util.resource.StringResource;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.google.common.io.CharSource;
+
+/**
+ * Signs CLRs (and endorsements) as RS256 JWTs while the tests run, with a generated key that is
+ * published in the jwk header.
+ */
+final class JwtClr {
+
+	/** Where the credential is in the JWT payload. */
+	enum PayloadShape { VC_CLAIM, WHOLE_PAYLOAD }
+
+	private static final ObjectMapper MAPPER = new ObjectMapper();
+	private static final Base64.Encoder ENCODER = Base64.getUrlEncoder().withoutPadding();
+	private static final KeyPair KEY_PAIR = generateKeyPair();
+
+	private JwtClr() {}
+
+	/** The simple JSON CLR sample, which nests one badge with an embedded proof, without the CLR's own proof. */
+	static ObjectNode unsignedClr() throws Exception {
+		ObjectNode clr = (ObjectNode) MAPPER.readTree(
+				Samples.CLR20.JSON.SIMPLE_JSON.asFileResource().asByteSource().read());
+		clr.remove("proof");
+		return clr;
+	}
+
+	static ObjectNode nestedBadge(ObjectNode clr) {
+		return (ObjectNode) clr.at("/credentialSubject/verifiableCredential/0");
+	}
+
+	static ObjectNode unsignedEndorsement() {
+		ObjectNode endorsement = MAPPER.createObjectNode();
+		endorsement.putArray("@context")
+				.add("https://www.w3.org/ns/credentials/v2")
+				.add("https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json");
+		endorsement.put("id", "http://example.edu/endorsementcredentials/3732");
+		endorsement.putArray("type").add("VerifiableCredential").add("EndorsementCredential");
+		endorsement.put("name", "SDE endorsement");
+		endorsement.putObject("issuer")
+				.put("id", "https://example.edu/issuers/565049")
+				.put("name", "Example University")
+				.putArray("type").add("Profile");
+		endorsement.put("validFrom", "2010-01-01T00:00:00Z");
+		endorsement.putObject("credentialSubject")
+				.put("id", "https://example.edu/issuers/565049")
+				.put("endorsementComment", "Example University is in good standing")
+				.putArray("type").add("EndorsementSubject");
+		return endorsement;
+	}
+
+	static Resource asResource(String jwt) {
+		return new StringResource(CharSource.wrap(jwt), "clr.jwt", ResourceType.JWT);
+	}
+
+	static String sign(ObjectNode credential, PayloadShape shape) throws Exception {
+		ObjectNode payload = shape == PayloadShape.VC_CLAIM
+				? MAPPER.createObjectNode().set("vc", credential)
+				: credential;
+
+		RSAPublicKey publicKey = (RSAPublicKey) KEY_PAIR.getPublic();
+		ObjectNode header = MAPPER.createObjectNode().put("alg", "RS256").put("typ", "JWT");
+		header.putObject("jwk")
+				.put("kty", "RSA")
+				.put("n", ENCODER.encodeToString(publicKey.getModulus().toByteArray()))
+				.put("e", ENCODER.encodeToString(publicKey.getPublicExponent().toByteArray()));
+
+		String signed = encode(header) + "." + encode(payload);
+		Signature signature = Signature.getInstance("SHA256withRSA");
+		signature.initSign(KEY_PAIR.getPrivate());
+		signature.update(signed.getBytes(UTF_8));
+		return signed + "." + ENCODER.encodeToString(signature.sign());
+	}
+
+	/** A JWT whose signature was made for another one. */
+	static String withSignatureOf(String jwt, String other) {
+		return jwt.substring(0, jwt.lastIndexOf('.')) + other.substring(other.lastIndexOf('.'));
+	}
+
+	private static String encode(ObjectNode node) {
+		return ENCODER.encodeToString(node.toString().getBytes(UTF_8));
+	}
+
+	private static KeyPair generateKeyPair() {
+		try {
+			KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+			generator.initialize(2048);
+			return generator.generateKeyPair();
+		} catch (GeneralSecurityException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+}

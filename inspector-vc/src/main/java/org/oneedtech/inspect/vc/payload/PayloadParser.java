@@ -59,11 +59,14 @@ public abstract class PayloadParser {
 			return outerPayload;
 		}
 		JsonNode vcNode = outerPayload.get(nodeName);
-		if (vcNode == null && (Boolean) context.get(Key.JWT_CREDENTIAL_ALLOW_WHOLE_PAYLOAD)) {
+		if (vcNode != null) {
+			return vcNode;
+		}
+		//an unset option means that the whole payload is not allowed
+		if (Boolean.TRUE.equals(context.get(Key.JWT_CREDENTIAL_ALLOW_WHOLE_PAYLOAD))) {
 			return outerPayload;
 		}
-
-		return vcNode;
+		throw new IllegalArgumentException("JWT payload has no `" + nodeName + "` claim");
 	}
 
 	/**
