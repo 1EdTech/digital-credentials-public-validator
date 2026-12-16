@@ -3,6 +3,7 @@ package org.oneedtech.inspect.clr;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.oneedtech.inspect.clr.JwtTestSupport.asResource;
+import static org.oneedtech.inspect.clr.JwtTestSupport.endorsementWithProof;
 import static org.oneedtech.inspect.clr.JwtTestSupport.nestedBadge;
 import static org.oneedtech.inspect.clr.JwtTestSupport.sign;
 import static org.oneedtech.inspect.clr.JwtTestSupport.unsignedBadge;
@@ -14,6 +15,7 @@ import static org.oneedtech.inspect.clr.JwtTestSupport.withSignatureOf;
 import static org.oneedtech.inspect.test.Assertions.assertInvalid;
 import static org.oneedtech.inspect.test.Assertions.assertValid;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -22,13 +24,17 @@ import org.junit.jupiter.api.Test;
 import org.oneedtech.inspect.clr.JwtTestSupport.PayloadShape;
 import org.oneedtech.inspect.core.Inspector.Behavior;
 import org.oneedtech.inspect.core.probe.Outcome;
+import org.oneedtech.inspect.core.probe.Probe;
+import org.oneedtech.inspect.core.probe.RunContext;
 import org.oneedtech.inspect.core.probe.json.JsonSchemaProbe;
 import org.oneedtech.inspect.core.report.Report;
 import org.oneedtech.inspect.core.report.ReportItem;
+import org.oneedtech.inspect.core.report.ReportItems;
 import org.oneedtech.inspect.schema.Catalog;
 import org.oneedtech.inspect.schema.SchemaKey;
 import org.oneedtech.inspect.util.resource.ResourceType;
 import org.oneedtech.inspect.util.resource.StringResource;
+import org.oneedtech.inspect.vc.VerifiableCredential;
 import org.oneedtech.inspect.vc.probe.CredentialParseProbe;
 import org.oneedtech.inspect.vc.probe.EmbeddedProofProbe;
 import org.oneedtech.inspect.vc.probe.ExternalProofProbe;
@@ -193,18 +199,20 @@ class CLR20JwtTests {
 
 			Report report = inspector.run(asResource(jwt));
 
-			assertOnlyProblem(report, ExternalProofProbe.ID, "clr.jwt");
+			assertOnlyProblem(report, ExternalProofProbe.ID, "{clr.jwt}");
 		}
 	}
 
 	@Test
-	void testEmbeddedEndorsementWithoutProofIsInvalid() throws Exception {
+	void testFailureOfAnEmbeddedEndorsementNamesIt() throws Exception {
 		ObjectNode clr = unsignedClr();
-		clr.putArray("endorsement").add(unsignedEndorsement());
+		clr.putArray("endorsement").add(endorsementWithProof());
+		assertValid(inspector.run(asResource(sign(clr, PayloadShape.WHOLE_PAYLOAD))));
 
+		clr.withArray("endorsement").add(unsignedEndorsement());
 		Report report = inspector.run(asResource(sign(clr, PayloadShape.WHOLE_PAYLOAD)));
 
-		assertOnlyProblem(report, EmbeddedProofProbe.ID, "clr.jwt");
+		assertOnlyProblem(report, EmbeddedProofProbe.ID, "{clr.jwt/$.endorsement[1]}");
 	}
 
 	@Test
@@ -214,8 +222,45 @@ class CLR20JwtTests {
 
 		assertValid(inspector.run(asResource(signWithJwtEndorsements(unsignedClr(), intact))));
 		assertOnlyProblem(
-				inspector.run(asResource(signWithJwtEndorsements(unsignedClr(), tampered, intact))),
-				ExternalProofProbe.ID, "clr.jwt");
+				inspector.run(asResource(signWithJwtEndorsements(unsignedClr(), intact, tampered))),
+				ExternalProofProbe.ID, "{clr.jwt/$.endorsementJwt[1]}");
+	}
+
+	@Test
+	void testMalformedJwtEndorsementDoesNotHideOtherProblems() throws Exception {
+		String badge = sign(unsignedBadge(), PayloadShape.WHOLE_PAYLOAD);
+		String endorsement = sign(unsignedEndorsement(), PayloadShape.VC_CLAIM);
+		ObjectNode clr = unsignedClrNesting(withSignatureOf(badge, endorsement));
+		List<VerifiableCredential> seenByUserProbe = new ArrayList<>();
+		CLR20Inspector.Builder builder = new CLR20Inspector.Builder().set(Behavior.VALIDATOR_FAIL_FAST, false);
+		builder.add(new Probe<VerifiableCredential>("UserProbe", "User probe") {
+			@Override
+			public ReportItems run(VerifiableCredential credential, RunContext ctx) {
+				seenByUserProbe.add(credential);
+				return success(ctx);
+			}
+		});
+
+		Report report = builder.build().run(asResource(
+				signWithJwtEndorsements(clr, "YQ.YQ.YQ", withSignatureOf(endorsement, badge))));
+
+		assertProblems(report, CredentialParseProbe.ID, ExternalProofProbe.ID, ExternalProofProbe.ID);
+		assertTrue(problems(report).get(0).toString().contains("{clr.jwt/$.endorsementJwt[0]}"), problems(report).toString());
+		assertTrue(problems(report).get(0).toString().contains("invalid jwt: its payload is not base64url-encoded JSON"), problems(report).toString());
+		assertTrue(problems(report).get(1).toString().contains("{clr.jwt/$.endorsementJwt[1]}"), problems(report).toString());
+		assertTrue(problems(report).get(2).toString().contains(NESTED_CREDENTIAL_LOCATION), problems(report).toString());
+		assertEquals(1, seenByUserProbe.size());
+	}
+
+	@Test
+	void testJwtEndorsementWithoutCredentialGivesClearMessage() throws Exception {
+		ObjectNode noCredential = new ObjectMapper().createObjectNode().put("iss", "https://example.edu");
+
+		Report report = inspector.run(asResource(
+				signWithJwtEndorsements(unsignedClr(), sign(noCredential, PayloadShape.WHOLE_PAYLOAD))));
+
+		assertOnlyProblem(report, CredentialParseProbe.ID, "{clr.jwt/$.endorsementJwt[0]}");
+		assertOnlyProblem(report, CredentialParseProbe.ID, "JWT payload has no `vc` claim and is not a credential itself");
 	}
 
 	@Test

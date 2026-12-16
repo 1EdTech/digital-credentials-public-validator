@@ -1,7 +1,9 @@
 package org.oneedtech.inspect.vc.util;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
@@ -30,6 +32,46 @@ public class JsonNodeUtil {
 			}
 		}
 		return list;
+	}
+
+	/**
+	 * Find the values of a field at any depth, like the JsonPath {@code $..fieldName} does, and where they are.
+	 * If the field holds an array, each of its elements is a value.
+	 * @return the values by their own JsonPath, such as {@code $.credentialSubject.achievement.endorsement[1]}
+	 */
+	public static Map<String, JsonNode> findValuesByPath(JsonNode root, String fieldName) {
+		Map<String, JsonNode> found = new LinkedHashMap<>();
+		collectValues(root, "$", fieldName, found);
+		return found;
+	}
+
+	private static void collectValues(JsonNode node, String path, String fieldName, Map<String, JsonNode> found) {
+		if(node.isArray()) {
+			for(int i = 0; i < node.size(); i++) {
+				collectValues(node.get(i), path + "[" + i + "]", fieldName, found);
+			}
+			return;
+		}
+		node.fields().forEachRemaining(field -> {
+			JsonNode value = field.getValue();
+			String valuePath = path + asPathSegment(field.getKey());
+			if(field.getKey().equals(fieldName)) {
+				if(value.isArray()) {
+					for(int i = 0; i < value.size(); i++) {
+						found.put(valuePath + "[" + i + "]", value.get(i));
+					}
+				} else {
+					found.put(valuePath, value);
+				}
+			}
+			collectValues(value, valuePath, fieldName, found);
+		});
+	}
+
+	private static String asPathSegment(String fieldName) {
+		return fieldName.matches("\\w+")
+				? "." + fieldName
+				: "['" + fieldName.replace("\\", "\\\\").replace("'", "\\'") + "']";
 	}
 
 	public static List<String> asStringList(JsonNode node) {

@@ -6,6 +6,8 @@ import static org.oneedtech.inspect.core.Inspector.InjectionKeys.DID_RESOLUTION_
 import static org.oneedtech.inspect.core.probe.RunContext.Key.GENERATED_OBJECT_BUILDER;
 import static org.oneedtech.inspect.core.probe.RunContext.Key.JACKSON_OBJECTMAPPER;
 import static org.oneedtech.inspect.core.probe.RunContext.Key.JSONPATH_EVALUATOR;
+import static org.oneedtech.inspect.core.probe.RunContext.Key.JWT_CREDENTIAL_ALLOW_WHOLE_PAYLOAD;
+import static org.oneedtech.inspect.core.probe.RunContext.Key.JWT_CREDENTIAL_NODE_NAME;
 import static org.oneedtech.inspect.core.report.ReportUtil.onProbeException;
 import static org.oneedtech.inspect.util.code.Defensives.checkNotNull;
 import static org.oneedtech.inspect.util.json.ObjectMapperCache.Config.DEFAULT;
@@ -13,10 +15,12 @@ import static org.oneedtech.inspect.vc.Credential.CREDENTIAL_KEY;
 import static org.oneedtech.inspect.vc.VCInspector.InjectionKeys.*;
 import static org.oneedtech.inspect.vc.VerifiableCredential.REFRESH_SERVICE_RESOURCE_TYPES;
 import static org.oneedtech.inspect.vc.VerifiableCredential.ProofType.EXTERNAL;
+import static org.oneedtech.inspect.vc.util.JsonNodeUtil.findValuesByPath;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.ImmutableList;
+import com.google.common.io.CharSource;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -34,6 +38,8 @@ import org.oneedtech.inspect.schema.JsonSchemaCache;
 import org.oneedtech.inspect.schema.SchemaKey;
 import org.oneedtech.inspect.util.json.ObjectMapperCache;
 import org.oneedtech.inspect.util.resource.Resource;
+import org.oneedtech.inspect.util.resource.ResourceType;
+import org.oneedtech.inspect.util.resource.StringResource;
 import org.oneedtech.inspect.util.resource.UriResource;
 import org.oneedtech.inspect.util.resource.context.ResourceContext;
 import org.oneedtech.inspect.vc.VerifiableCredential.Type;
@@ -77,11 +83,58 @@ public class EndorsementInspector extends VCInspector implements SubInspector {
 		this.vnConfig = vnConfig.orElseGet(HashMap::new);
   }
 
+  /**
+   * Inspect every endorsement found in a credential, at any depth. The location of each report is
+   * the one of the endorsement: the ID of the credential's resource, then the path in its JSON.
+   *
+   * @param resource the credential that contains the endorsements
+   * @param credential the JSON of that credential
+   * @return a report for each endorsement
+   */
+  public List<Report> runAll(Resource resource, JsonNode credential) throws Exception {
+    List<Report> reports = new ArrayList<>();
+    for (Map.Entry<String, JsonNode> found :
+        findValuesByPath(credential, "endorsement").entrySet()) {
+      String json = found.getValue().toString();
+      reports.add(runNested(asResource(resource, found.getKey(), json, ResourceType.JSON)));
+    }
+    for (Map.Entry<String, JsonNode> found :
+        findValuesByPath(credential, "endorsementJwt").entrySet()) {
+      String jwt = found.getValue().asText();
+      reports.add(runNested(asResource(resource, found.getKey(), jwt, ResourceType.JWT)));
+    }
+    return reports;
+  }
+
+  private static Resource asResource(
+      Resource parent, String path, String content, ResourceType type) {
+    // keep the context of the parent, it tells whether we are already refreshed
+    return new StringResource(
+        CharSource.wrap(content), parent.getID() + "/" + path, null, type, parent.getContext());
+  }
+
+  private Report runNested(Resource resource) throws Exception {
+    RunContext ctx =
+        new RunContext.Builder()
+            .put(this)
+            .put(resource)
+            .put(JACKSON_OBJECTMAPPER, ObjectMapperCache.get(DEFAULT))
+            .put(GENERATED_OBJECT_BUILDER, new VerifiableCredential.Builder())
+            .put(JWT_CREDENTIAL_NODE_NAME, VerifiableCredential.JWT_NODE_NAME)
+            .put(JWT_CREDENTIAL_ALLOW_WHOLE_PAYLOAD, VerifiableCredential.JWT_ALLOW_WHOLE_PAYLOAD)
+            .build();
+    ReportItems parsed = new CredentialParseProbe().run(resource, ctx);
+    // nothing to check in this one, but that must not stop the inspection of the others
+    if (broken(List.of(parsed), true)) return new Report(ctx, parsed, 1);
+    VerifiableCredential endorsement = ctx.getGeneratedObject(VerifiableCredential.ID);
+    return run(resource, Map.of(CREDENTIAL_KEY, endorsement));
+  }
+
   @Override
   public Report run(Resource resource, Map<String, GeneratedObject> parentObjects) {
 
     /*
-     * The resource param is the top-level credential that embeds the endorsement, we
+     * The resource param locates the endorsement in the credential that embeds it, we
      * expect parentObjects to provide a pointer to the JsonNode we should check.
      *
      * The parent inspector is responsible to decode away possible jwt-ness, so that

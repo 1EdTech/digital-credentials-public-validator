@@ -10,8 +10,6 @@ import static org.oneedtech.inspect.vc.Credential.CREDENTIAL_KEY;
 import static org.oneedtech.inspect.vc.VCInspector.InjectionKeys.*;
 import static org.oneedtech.inspect.vc.VerifiableCredential.ProofType.EXTERNAL;
 import static org.oneedtech.inspect.vc.VerifiableCredential.REFRESH_SERVICE_RESOURCE_TYPES;
-import static org.oneedtech.inspect.vc.payload.PayloadParser.fromJwt;
-import static org.oneedtech.inspect.vc.util.JsonNodeUtil.asNodeList;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -186,14 +184,13 @@ public class OB30Inspector extends VCInspector implements SubInspector {
     }
 
     DidResolver didResolver = new SimpleDidResolver(this.didResolutionUrl, velocityNetworkDidResolver);
-    VerifiableCredential.Builder credentialBuilder = new VerifiableCredential.Builder();
     RunContext ctx =
         new RunContext.Builder()
             .put(this)
             .put(resource)
             .put(Key.JACKSON_OBJECTMAPPER, mapper)
             .put(Key.JSONPATH_EVALUATOR, jsonPath)
-            .put(Key.GENERATED_OBJECT_BUILDER, credentialBuilder)
+            .put(Key.GENERATED_OBJECT_BUILDER, new VerifiableCredential.Builder())
             .put(Key.PNG_CREDENTIAL_KEY, PngParser.Keys.OB30)
             .put(Key.SVG_CREDENTIAL_QNAME, SvgParser.QNames.OB30)
             .put(Key.JWT_CREDENTIAL_NODE_NAME, VerifiableCredential.JWT_NODE_NAME)
@@ -286,7 +283,7 @@ public class OB30Inspector extends VCInspector implements SubInspector {
         if (broken(accumulator)) return abort(ctx, accumulator, probeCount);
       }
 
-      // embedded endorsements
+      // embedded endorsements, as JSON or as JWT
       EndorsementInspector.Builder endorsementInspectorBuilder = new EndorsementInspector.Builder();
       if (didResolutionUrl != null) {
         endorsementInspectorBuilder =
@@ -294,23 +291,9 @@ public class OB30Inspector extends VCInspector implements SubInspector {
       }
       EndorsementInspector endorsementInspector = endorsementInspectorBuilder.build();
 
-      List<JsonNode> endorsements = asNodeList(ob.getJson(), "$..endorsement", jsonPath);
-      for (JsonNode node : endorsements) {
+      for (Report report : endorsementInspector.runAll(resource, ob.getJson())) {
         probeCount++;
-        VerifiableCredential endorsement =
-            credentialBuilder.resource(resource).jsonData(node).build();
-        accumulator.add(endorsementInspector.run(resource, Map.of(CREDENTIAL_KEY, endorsement)));
-      }
-
-      // embedded jwt endorsements
-      endorsements = asNodeList(ob.getJson(), "$..endorsementJwt", jsonPath);
-      for (JsonNode node : endorsements) {
-        probeCount++;
-        String jwt = node.asText();
-        JsonNode vcNode = fromJwt(jwt, ctx);
-        VerifiableCredential endorsement =
-            credentialBuilder.resource(resource).jsonData(vcNode).jwt(jwt).build();
-        accumulator.add(endorsementInspector.run(resource, Map.of(CREDENTIAL_KEY, endorsement)));
+        accumulator.add(report);
       }
 
     } catch (Exception e) {

@@ -9,7 +9,6 @@ import static org.oneedtech.inspect.vc.Credential.CREDENTIAL_KEY;
 import static org.oneedtech.inspect.vc.VCInspector.InjectionKeys.*;
 import static org.oneedtech.inspect.vc.VerifiableCredential.REFRESH_SERVICE_RESOURCE_TYPES;
 import static org.oneedtech.inspect.vc.VerifiableCredential.ProofType.EXTERNAL;
-import static org.oneedtech.inspect.vc.payload.PayloadParser.fromJwt;
 import static org.oneedtech.inspect.vc.util.JsonNodeUtil.asNodeList;
 
 import java.net.URI;
@@ -190,34 +189,21 @@ public class CLR20Inspector extends VCInspector {
 				if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
 			}
 
-			//Each nested credential gets its own builder: a builder keeps the jwt it was given, and
-			//a jwt that isn't the credential's own would be taken as its external proof.
-
-			//embedded endorsements
+			//embedded endorsements, as JSON or as JWT
 			EndorsementInspector.Builder endorsementInspectorBuilder = new EndorsementInspector.Builder();
 			if (didResolutionUrl != null) {
 				endorsementInspectorBuilder = endorsementInspectorBuilder.inject(DID_RESOLUTION_SERVICE_URL, didResolutionUrl);
 			}
 			EndorsementInspector endorsementInspector = endorsementInspectorBuilder.build();
 
-			List<JsonNode> endorsements = asNodeList(clr.getJson(), "$..endorsement", jsonPath);
-			for(JsonNode node : endorsements) {
+			for(Report report : endorsementInspector.runAll(resource, clr.getJson())) {
 				probeCount++;
-				VerifiableCredential endorsement = new VerifiableCredential.Builder().resource(resource).jsonData(node).build();
-				accumulator.add(endorsementInspector.run(resource, Map.of(CREDENTIAL_KEY, endorsement)));
-			}
-
-			//embedded jwt endorsements
-			endorsements = asNodeList(clr.getJson(), "$..endorsementJwt", jsonPath);
-			for(JsonNode node : endorsements) {
-				probeCount++;
-				String jwt = node.asText();
-				JsonNode vcNode = fromJwt(jwt, ctx);
-				VerifiableCredential endorsement = new VerifiableCredential.Builder().resource(resource).jsonData(vcNode).jwt(jwt).build();
-				accumulator.add(endorsementInspector.run(resource, Map.of(CREDENTIAL_KEY, endorsement)));
+				accumulator.add(report);
 			}
 
 			//embedded subject credentials
+			//Each nested credential gets its own builder: a builder keeps the jwt it was given, and
+			//a jwt that isn't the credential's own would be taken as its external proof.
 			String path = "$.credentialSubject.verifiableCredential";
 			List<JsonNode> vcs = asNodeList(clr.getJson(), path, jsonPath);
 			OB30Inspector.Builder obInspectorBuilder = new OB30Inspector.Builder()
