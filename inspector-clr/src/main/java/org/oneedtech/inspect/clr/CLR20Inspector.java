@@ -147,7 +147,7 @@ public class CLR20Inspector extends VCInspector {
 
 			// inline schema. A JWT payload keeps the credentialSchema of the ClrCredential it was made from,
 			// which can't be met once the nested credentials are compact JWS strings, so skip those too.
-			List<SchemaKey> skippedSchemas = schema.equals(Catalog.CLR_20_CLRCREDENTIALJWTPAYLOAD_JSON)
+			List<SchemaKey> skippedSchemas = clr.getProofType() == EXTERNAL
 					? List.of(schema, Catalog.CLR_20_CLRCREDENTIAL_JSON, Catalog.CLR_20_ANY_CLRCREDENTIAL_JSON)
 					: List.of(schema);
 			probeCount++;

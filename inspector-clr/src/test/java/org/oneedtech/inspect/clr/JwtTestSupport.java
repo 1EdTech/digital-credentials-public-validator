@@ -92,6 +92,16 @@ final class JwtTestSupport {
 				Samples.CLR20.JSON.ENDORSEMENT_VALID.asFileResource().asByteSource().read());
 	}
 
+	/** Turns this VC 2.0 credential into a VC 1.1 one. Credentials nested in it are left as they are. */
+	static ObjectNode asVc11(ObjectNode credential) {
+		((ArrayNode) credential.get("@context")).set(0, "https://www.w3.org/2018/credentials/v1");
+		credential.set("issuanceDate", credential.remove("validFrom"));
+		if (credential.has("validUntil")) {
+			credential.set("expirationDate", credential.remove("validUntil"));
+		}
+		return credential;
+	}
+
 	static Resource asResource(String jwt) {
 		return new StringResource(CharSource.wrap(jwt), "clr.jwt", ResourceType.JWT);
 	}

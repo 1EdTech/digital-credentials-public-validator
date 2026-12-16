@@ -3,6 +3,7 @@ package org.oneedtech.inspect.clr;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.oneedtech.inspect.clr.JwtTestSupport.asResource;
+import static org.oneedtech.inspect.clr.JwtTestSupport.asVc11;
 import static org.oneedtech.inspect.clr.JwtTestSupport.endorsementWithProof;
 import static org.oneedtech.inspect.clr.JwtTestSupport.nestedBadge;
 import static org.oneedtech.inspect.clr.JwtTestSupport.sign;
@@ -40,7 +41,6 @@ import org.oneedtech.inspect.vc.probe.EmbeddedProofProbe;
 import org.oneedtech.inspect.vc.probe.ExternalProofProbe;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.io.CharSource;
 
@@ -172,15 +172,79 @@ class CLR20JwtTests {
 	}
 
 	@Test
-	void testVc11ClrWithNestedJwsIsInvalid() throws Exception {
-		ObjectNode clr = unsignedClr();
-		((ArrayNode) clr.get("@context")).set(0, "https://www.w3.org/2018/credentials/v1");
-		clr.set("issuanceDate", clr.remove("validFrom"));
+	void testVc11NestedJwsIsAcceptedInBothPayloadShapes() throws Exception {
+		for (PayloadShape clrShape : PayloadShape.values()) {
+			for (PayloadShape badgeShape : PayloadShape.values()) {
+				ObjectNode clr = asVc11(unsignedClrNesting(sign(asVc11(unsignedBadge()), badgeShape)));
 
-		Report report = inspector.run(asResource(sign(clr, PayloadShape.VC_CLAIM)));
+				assertNoErrors(inspector.run(asResource(sign(clr, clrShape))));
+			}
+		}
+	}
 
-		assertInvalid(report);
-		assertTrue(errors(report).stream().allMatch(item -> item.toString().contains(JsonSchemaProbe.ID)), errors(report).toString());
+	@Test
+	void testVc11SingleNestedJwsOutsideAnArrayIsAccepted() throws Exception {
+		ObjectNode clr = asVc11(unsignedClr());
+		((ObjectNode) clr.get("credentialSubject"))
+				.put("verifiableCredential", sign(asVc11(unsignedBadge()), PayloadShape.WHOLE_PAYLOAD));
+
+		assertNoErrors(inspector.run(asResource(sign(clr, PayloadShape.WHOLE_PAYLOAD))));
+	}
+
+	@Test
+	void testVc11NestedJwsWithBadSignatureIsInvalidInBothPayloadShapes() throws Exception {
+		for (PayloadShape shape : PayloadShape.values()) {
+			String intact = sign(asVc11(unsignedBadge()), shape);
+			String tampered = withSignatureOf(intact, sign(unsignedEndorsement(), shape));
+
+			Report report = inspector.run(asResource(sign(asVc11(unsignedClrNesting(intact, tampered)), shape)));
+
+			assertOnlyError(report, ExternalProofProbe.ID, "$.credentialSubject.verifiableCredential[1]");
+		}
+	}
+
+	@Test
+	void testVc11CredentialsAfterANestedStringThatIsNotAJwsAreStillChecked() throws Exception {
+		String intact = sign(asVc11(unsignedBadge()), PayloadShape.WHOLE_PAYLOAD);
+		String tampered = withSignatureOf(intact, sign(unsignedEndorsement(), PayloadShape.WHOLE_PAYLOAD));
+		ObjectNode clr = asVc11(unsignedClrNesting("YQ.YQ.YQ", tampered));
+
+		List<ReportItem> errors = errors(inspector.run(asResource(sign(clr, PayloadShape.WHOLE_PAYLOAD))));
+
+		assertEquals(2, errors.size(), errors.toString());
+		assertTrue(errors.get(0).toString().contains("invalid jwt: its payload is not base64url-encoded JSON"), errors.toString());
+		assertTrue(errors.get(1).toString().contains(ExternalProofProbe.ID), errors.toString());
+		assertTrue(errors.get(1).toString().contains("$.credentialSubject.verifiableCredential[1]"), errors.toString());
+	}
+
+	@Test
+	void testVc11NestedObjectIsInvalidInBothPayloadShapes() throws Exception {
+		for (PayloadShape shape : PayloadShape.values()) {
+			Report report = inspector.run(asResource(sign(asVc11(unsignedClrWithBadgeObject()), shape)));
+
+			assertOnlyError(report, JsonSchemaProbe.ID, "clrcredentialjwtpayloadv1p1_schema.json");
+		}
+	}
+
+	@Test
+	void testVc11DeclaredSchemasThatForbidNestedStringsAreNotRun() throws Exception {
+		for (SchemaKey declared : List.of(Catalog.CLR_20_CLRCREDENTIAL_JSON, Catalog.CLR_20_ANY_CLRCREDENTIAL_JSON)) {
+			ObjectNode clr = asVc11(unsignedClr());
+			clr.putObject("credentialSchema")
+					.put("id", declared.getCanonicalURI())
+					.put("type", "1EdTechJsonSchemaValidator2019");
+
+			assertNoErrors(inspector.run(asResource(sign(clr, PayloadShape.WHOLE_PAYLOAD))));
+		}
+	}
+
+	@Test
+	void testNestedJwsOfTheOtherVcVersionIsAccepted() throws Exception {
+		String vc20Badge = sign(unsignedBadge(), PayloadShape.WHOLE_PAYLOAD);
+		String vc11Badge = sign(asVc11(unsignedBadge()), PayloadShape.VC_CLAIM);
+
+		assertNoErrors(inspector.run(asResource(sign(asVc11(unsignedClrNesting(vc20Badge)), PayloadShape.VC_CLAIM))));
+		assertNoErrors(inspector.run(asResource(sign(unsignedClrNesting(vc11Badge), PayloadShape.WHOLE_PAYLOAD))));
 	}
 
 	@Test
@@ -295,6 +359,20 @@ class CLR20JwtTests {
 			assertTrue(problems.get(i).toString().contains(probeIds[i]), problems.toString());
 		}
 		assertInvalid(report);
+	}
+
+	/** Like assertOnlyProblem, but for a report that may have warnings as well. */
+	private static void assertOnlyError(Report report, String probeId, String expectedText) {
+		List<ReportItem> errors = errors(report);
+		assertEquals(1, errors.size(), errors.toString());
+		assertTrue(errors.get(0).toString().contains(probeId), errors.toString());
+		assertTrue(errors.get(0).toString().contains(expectedText), errors.toString());
+		assertInvalid(report);
+	}
+
+	/** Nothing but warnings: every VC 1.1 credential gets one for its @context. */
+	private static void assertNoErrors(Report report) {
+		assertEquals(List.of(), errors(report));
 	}
 
 	private static List<ReportItem> problems(Report report) {
