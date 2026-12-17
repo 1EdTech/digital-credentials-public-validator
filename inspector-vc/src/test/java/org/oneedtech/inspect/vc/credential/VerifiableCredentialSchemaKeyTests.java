@@ -30,9 +30,13 @@ class VerifiableCredentialSchemaKeyTests {
 	}
 
 	@Test
-	void testVc11ClrHasTheSameSchemaWithBothProofTypes() {
+	void testVc11ClrInAJwtHasTheVc11JwtPayloadSchema() {
+		assertEquals(Catalog.CLR_20_CLRCREDENTIALJWTPAYLOADV1P1_JSON, schemaKey(VC_11, "ClrCredential", JWT));
+	}
+
+	@Test
+	void testVc11ClrWithEmbeddedProofHasTheAnyClrSchema() {
 		assertEquals(Catalog.CLR_20_ANY_CLRCREDENTIAL_JSON, schemaKey(VC_11, "ClrCredential", EMBEDDED));
-		assertEquals(Catalog.CLR_20_ANY_CLRCREDENTIAL_JSON, schemaKey(VC_11, "ClrCredential", JWT));
 	}
 
 	@Test

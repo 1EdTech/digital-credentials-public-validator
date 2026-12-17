@@ -62,18 +62,24 @@ public class VerifiableCredential extends Credential {
   /**
    * {@inheritDoc}
    *
-   * <p>A VC 2.0 CLR secured as a JWT has its own schema, where nested credentials must be compact
-   * JWS strings. There is no such schema for VC 1.1.
+   * <p>A CLR secured as a JWT has its own schema, where nested credentials must be compact JWS
+   * strings. There is one for VC 1.1 and one for VC 2.0.
    */
   @Override
   public Optional<SchemaKey> getSchemaKey() {
     return super.getSchemaKey()
         .map(
             key ->
-                getProofType() == ProofType.EXTERNAL && key.equals(Catalog.CLR_20_CLRCREDENTIAL_JSON)
-                    ? Catalog.CLR_20_CLRCREDENTIALJWTPAYLOAD_JSON
+                getProofType() == ProofType.EXTERNAL
+                    ? jwtPayloadSchemas.getOrDefault(key, key)
                     : key);
   }
+
+  /** The schemas that are replaced by another one when the credential is secured as a JWT. */
+  private static final Map<SchemaKey, SchemaKey> jwtPayloadSchemas =
+      Map.of(
+          Catalog.CLR_20_CLRCREDENTIAL_JSON, Catalog.CLR_20_CLRCREDENTIALJWTPAYLOAD_JSON,
+          Catalog.CLR_20_ANY_CLRCREDENTIAL_JSON, Catalog.CLR_20_CLRCREDENTIALJWTPAYLOADV1P1_JSON);
 
   // private static final Map<CredentialEnum, SchemaKey> schemas =
   //     new ImmutableMap.Builder<CredentialEnum, SchemaKey>()

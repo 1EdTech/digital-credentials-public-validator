@@ -9,6 +9,7 @@ import java.security.Signature;
 import java.security.interfaces.RSAPublicKey;
 import java.util.Base64;
 
+import org.oneedtech.inspect.test.Sample;
 import org.oneedtech.inspect.util.resource.Resource;
 import org.oneedtech.inspect.util.resource.ResourceType;
 import org.oneedtech.inspect.util.resource.StringResource;
@@ -50,10 +51,18 @@ final class JwtTestSupport {
 
 	/** The simple JSON CLR sample without its own proof. Its nested badge is an object with an embedded proof. */
 	static ObjectNode unsignedClrWithBadgeObject() throws Exception {
-		ObjectNode clr = (ObjectNode) MAPPER.readTree(
-				Samples.CLR20.JSON.SIMPLE_JSON.asFileResource().asByteSource().read());
-		clr.remove("proof");
-		return clr;
+		return withoutProof(Samples.CLR20.JSON.SIMPLE_JSON);
+	}
+
+	/** Like unsignedClrWithBadgeObject, but both the CLR and its nested badge are VC 1.1. */
+	static ObjectNode unsignedVc11ClrWithBadgeObject() throws Exception {
+		return withoutProof(Samples.CLR20.JSON.SIMPLE_V1_JSON);
+	}
+
+	private static ObjectNode withoutProof(Sample sample) throws Exception {
+		ObjectNode credential = (ObjectNode) MAPPER.readTree(sample.asFileResource().asByteSource().read());
+		credential.remove("proof");
+		return credential;
 	}
 
 	static ObjectNode unsignedBadge() throws Exception {
@@ -90,6 +99,16 @@ final class JwtTestSupport {
 	static ObjectNode endorsementWithProof() throws Exception {
 		return (ObjectNode) MAPPER.readTree(
 				Samples.CLR20.JSON.ENDORSEMENT_VALID.asFileResource().asByteSource().read());
+	}
+
+	/** Turns this VC 2.0 credential into a VC 1.1 one. Credentials nested in it are left as they are. */
+	static ObjectNode asVc11(ObjectNode credential) {
+		((ArrayNode) credential.get("@context")).set(0, "https://www.w3.org/2018/credentials/v1");
+		credential.set("issuanceDate", credential.remove("validFrom"));
+		if (credential.has("validUntil")) {
+			credential.set("expirationDate", credential.remove("validUntil"));
+		}
+		return credential;
 	}
 
 	static Resource asResource(String jwt) {
