@@ -124,7 +124,9 @@ public class VerifiableCredential extends Credential {
               List.of(JSONLD_CONTEXT_W3C_CREDENTIALS_V2))
           .put(
               Set.of(TcpVc),
-              List.of(JSONLD_CONTEXT_W3C_CREDENTIALS_V1, "http://schema.hropenstandards.org/4.5/recruiting/json/VerifiableCredentialLER-RSType.json"))
+              List.of(
+                  JSONLD_CONTEXT_W3C_CREDENTIALS_V2,
+                  "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/contexts/VerifiableCredentialTrustedCareerProfileTypes-context.jsonld"))
           .build();
 
   private static final Map<String, List<String>> contextAliasesMap =
@@ -164,7 +166,7 @@ public class VerifiableCredential extends Credential {
     VerifiableCredential(
         List.of("VerifiableCredential")), // this is an underspecifier in our context
     BitstringStatusListCredential(List.of("BitstringStatusListCredential")),
-    TcpVc(List.of("LER-RS VC")),
+    TcpVc(List.of("TrustedCareerProfileCredential")),
     Unknown(Collections.emptyList());
 
     private final List<String> allowedTypeValues;
@@ -187,7 +189,7 @@ public class VerifiableCredential extends Credential {
             return EndorsementCredential;
           } else if (value.equals("BitstringStatusListCredential")) {
             return BitstringStatusListCredential;
-          } else if (value.equals("LER-RS VC")) {
+          } else if (value.equals("TrustedCareerProfileCredential")) {
             return TcpVc;
           }
         }

@@ -1,0 +1,194 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/contexts/VerifiableCredentialTrustedCareerProfileTypes-context.jsonld"
+  ],
+  "id": "urn:uuid:7d2e46b8-0c93-4f71-8a5e-b1f3092c6d47",
+  "type": [
+    "VerifiableCredential",
+    "TrustedCareerProfileCredential"
+  ],
+  "issuer": "did:key:z6Mkj7PkUcBc25DFme3xusZbAzawL4YmowEXVXcUeKeZN1tb",
+  "validFrom": "2026-03-04T09:12:00Z",
+  "credentialSubject": {
+    "id": "did:example:c9f4a27e-51b0-4d68-bb2a-0f7e93c1d845",
+    "trustedCareerProfile": {
+      "type": "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/TrustedCareerProfileType.json",
+      "documentId": {
+        "value": "urn:uuid:a4c17e59-2b86-4d03-9f15-6e820db4a73c",
+        "schemeId": "ResumeBuilderExample"
+      },
+      "person": {
+        "name": {
+          "formattedName": "Priya Raman",
+          "given": "Priya",
+          "family": "Raman"
+        }
+      },
+      "communication": {
+        "email": [
+          {
+            "useCode": "private",
+            "address": "priya.raman@mailbox.example"
+          }
+        ]
+      },
+      "narratives": [
+        {
+          "name": "Experience",
+          "texts": [
+            {
+              "name": "Why this role",
+              "lines": [
+                "The demand-generation scope in the posting's responsibilities section is the work I did at Northwind for six years."
+              ],
+              "refScheme": {
+                "reference": "urn:uuid:1f6b30da-57c4-42e9-8d10-4c73a9e05b28"
+              }
+            }
+          ]
+        }
+      ],
+      "job": {
+        "positionOpening": {
+          "documentId": {
+            "value": "urn:uuid:1f6b30da-57c4-42e9-8d10-4c73a9e05b28",
+            "schemeId": "AcmeCorpAts"
+          },
+          "statusCode": "Active",
+          "postingRequester": {
+            "roleCode": "Company",
+            "organization": {
+              "name": "ACME Corp.",
+              "domainName": "dns:www.acmecorp.example"
+            }
+          },
+          "positionProfiles": [
+            {
+              "profileName": "External posting (en-US)",
+              "profileId": {
+                "value": "PP-J12345-EN",
+                "schemeId": "AcmeCorpAts"
+              },
+              "positionId": {
+                "value": "J12345",
+                "schemeId": "AcmeCorpAts"
+              },
+              "positionTitle": "Senior Marketing Manager",
+              "positionOpenQuantity": 1,
+              "positionOrganizations": [
+                {
+                  "name": "ACME Corp.",
+                  "domainName": "dns:www.acmecorp.example"
+                }
+              ],
+              "positionLocation": [
+                {
+                  "address": {
+                    "city": "Denver",
+                    "postalCode": "80202",
+                    "countryCode": "US",
+                    "countrySubDivisions": [
+                      {
+                        "type": "state",
+                        "value": "Colorado"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "careerLevels": [
+                {
+                  "name": "Senior"
+                }
+              ],
+              "positionOfferingTypes": [
+                "DirectHire"
+              ],
+              "positionScheduleTypeCodes": [
+                "FullTime"
+              ],
+              "positionQualifications": [
+                {
+                  "positionCompetencies": [
+                    {
+                      "competencyName": "Demand Generation",
+                      "requiredProficiencyLevel": {
+                        "scoresText": [
+                          {
+                            "value": "Advanced"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "competencyName": "Marketing Analytics",
+                      "requiredProficiencyLevel": {
+                        "scoresText": [
+                          {
+                            "value": "Proficient"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "positionFormattedDescriptions": [
+                {
+                  "descriptionId": {
+                    "value": "job_description"
+                  },
+                  "title": "About the role",
+                  "content": "Lead ACME's marketing team of nine, owning brand, content and the demand-generation programme end to end."
+                },
+                {
+                  "descriptionId": {
+                    "value": "responsibilities"
+                  },
+                  "title": "What you will do",
+                  "content": "Set the quarterly pipeline target with sales; run paid, lifecycle and field programmes against it; report attribution to the executive team."
+                },
+                {
+                  "descriptionId": {
+                    "value": "job_requirements"
+                  },
+                  "title": "Qualifications",
+                  "content": "Eight or more years in B2B software marketing, at least three of them leading a team; fluency with a marketing-analytics stack."
+                }
+              ],
+              "travel": {
+                "name": "Occasional",
+                "description": "Up to four trips a year for field events."
+              },
+              "workingLanguages": [
+                {
+                  "code": "en-US"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "skills": [
+        {
+          "name": "Demand Generation",
+          "yearsOfExperience": 9,
+          "lastUsedDate": "2026-02-27"
+        },
+        {
+          "name": "Marketing Analytics",
+          "yearsOfExperience": 7
+        }
+      ]
+    }
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "created": "2026-09-17T00:00:00Z",
+    "verificationMethod": "did:key:z6Mkj7PkUcBc25DFme3xusZbAzawL4YmowEXVXcUeKeZN1tb#z6Mkj7PkUcBc25DFme3xusZbAzawL4YmowEXVXcUeKeZN1tb",
+    "cryptosuite": "eddsa-rdfc-2022",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z4GpRcsa4d73X5BZLSCmbR3EaKoKRsJejnRFWFXDwp7ywcjfN2xn2XmNsqmccB4wAAMohGvfTtFUfWCrA4iHkgiSC"
+  }
+}
