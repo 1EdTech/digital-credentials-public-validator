@@ -1,0 +1,19 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "BooleanQueryType",
+    "title": "BooleanQueryType",
+    "description": "Set of all boolean query types.",
+    "type": "object",
+    "allOf": [
+        {
+            "$ref": "BooleanAndQueryType.json#"
+        },
+        {
+            "$ref": "BooleanOrQueryType.json#"
+        },
+        {
+            "$ref": "BooleanNotQueryType.json#"
+        }
+    ]
+}

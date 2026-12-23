@@ -1,0 +1,16 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "YearMonthPeriodType",
+    "title": "YearMonthPeriodType",
+    "description": "Single period between year/months. Both start and end are required.",
+    "type": "object",
+    "allOf": [
+        {
+            "$ref": "YearMonthOpenEndPeriodType.json#"
+        }
+    ],
+    "required": [
+        "end"
+    ]
+}

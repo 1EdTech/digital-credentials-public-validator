@@ -1,0 +1,17 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "title": "VerifyingOrganizationType",
+    "$id": "VerifyingOrganizationType",
+    "description": "A reference to an organization that can provide verification of a claim (by contacting the organization and/or person identified).",
+    "type": "object",
+    "properties": {
+        "verifyingOrganization": {
+            "description": "An organization that can provide verification of a claim (by contacting the organization and/or person identified).",
+            "$ref": "../../../common/json-2020-12/organization/OrganizationType.json#"
+        }
+    },
+    "required": [
+        "verifyingOrganization"
+    ]
+}

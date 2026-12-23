@@ -1,0 +1,11 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "ProcessHistoryType",
+    "title": "ProcessHistoryType",
+    "description": "Describes a workflow process history, which can be used for modelling recruiting dispositions, onboarding workflow, etc.",
+    "type": "array",
+    "items": {
+        "$ref": "ProcessHistoryItemType.json#"
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "ActionCodeList",
+    "title": "ActionCodeList",
+    "description": "Action values code list.",
+    "enum": [
+        "Create",
+        "Update",
+        "Delete",
+        "Replace",
+        "Merge"
+    ]
+}

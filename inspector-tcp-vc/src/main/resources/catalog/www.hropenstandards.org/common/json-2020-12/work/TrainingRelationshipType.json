@@ -1,0 +1,29 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "TrainingRelationshipType",
+    "title": "TrainingRelationshipType",
+    "description": "The relationship of the worker trainee with the Employer or Contractee Organization.",
+    "type": "object",
+    "properties": {
+        "id": {
+            "description": "Provides a unique identifier to a specific work training relationship.",
+            "$ref": "../base/IdentifierType.json#"
+        },
+        "typeCode": {
+            "description": "The type of work training relationship between the Employer or Contractee Organization and the worker. Options are Internship, Externship, Apprenticeship.",
+            "$ref": "../codelist/TrainingRelationshipTypeCodeList.json#"
+        },
+        "status": {
+            "description": "Status of the work training relationship between the Employer or Contractee Organization and the Worker.",
+            "$ref": "TrainingRelationshipStatusType.json#"
+        },
+        "trainingAgreements": {
+            "description": "The work taining agreements for a work training relationship.",
+            "type": "array",
+            "items": {
+                "$ref": "TrainingAgreementType.json#"
+            }
+        }
+    }
+}

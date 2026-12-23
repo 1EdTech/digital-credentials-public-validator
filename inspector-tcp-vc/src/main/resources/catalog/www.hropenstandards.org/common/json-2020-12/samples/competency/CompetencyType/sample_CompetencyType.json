@@ -1,0 +1,13 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "sample_CompetencyType",
+    "title": "sample_CompetencyType",
+    "description": "A schema to demonstrate data type usage.",
+    "type": "object",
+    "properties": {
+        "competencyType": {
+            "$ref": "../../../competency/CompetencyType.json#"
+        }
+    }
+}

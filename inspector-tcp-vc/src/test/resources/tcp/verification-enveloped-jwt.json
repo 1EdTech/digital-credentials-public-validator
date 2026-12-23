@@ -1,0 +1,49 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/contexts/VerifiableCredentialTrustedCareerProfileTypes-context.jsonld"
+  ],
+  "id": "urn:uuid:8f2c1a04-3b6d-4e51-9c27-1d0a5f7b2e93",
+  "type": [
+    "VerifiableCredential",
+    "TrustedCareerProfileCredential"
+  ],
+  "issuer": "did:key:z6Mkj7PkUcBc25DFme3xusZbAzawL4YmowEXVXcUeKeZN1tb",
+  "validFrom": "2026-09-17T00:00:00Z",
+  "credentialSubject": {
+    "id": "did:example:b57a3e09-24d1-4f8b-90c6-e1573ad482bf",
+    "trustedCareerProfile": {
+      "type": "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/TrustedCareerProfileType.json",
+      "documentId": {
+        "value": "urn:uuid:a1d67f35-84b0-42ec-9f73-5c208de41b96",
+        "schemeId": "ResumeBuilderExample"
+      },
+      "person": {
+        "name": {
+          "formattedName": "Ines Duarte",
+          "given": "Ines",
+          "family": "Duarte"
+        },
+        "primaryLanguage": "pt-BR"
+      },
+      "certifications": [
+        {
+          "name": "Certified Container Platform Administrator",
+          "status": "Active",
+          "issued": "2026-09-17",
+          "issuingAuthority": {
+            "tradeName": "Container Platform Institute",
+            "domainName": "dns:awards.container-platform.example"
+          },
+          "verifications": [
+            {
+              "@context": "https://www.w3.org/ns/credentials/v2",
+              "id": "data:application/vc+jwt,eyJhbGciOiJFZERTQSIsInR5cCI6InZjK2p3dCIsImtpZCI6ImRpZDprZXk6ejZNa2o3UGtVY0JjMjVERm1lM3h1c1piQXphd0w0WW1vd0VYVlhjVWVLZVpOMXRiI3o2TWtqN1BrVWNCYzI1REZtZTN4dXNaYkF6YXdMNFltb3dFWFZYY1VlS2VaTjF0YiJ9.eyJAY29udGV4dCI6WyJodHRwczovL3d3dy53My5vcmcvbnMvY3JlZGVudGlhbHMvdjIiLCJodHRwczovL3B1cmwuaW1zZ2xvYmFsLm9yZy9zcGVjL29iL3YzcDAvY29udGV4dC0zLjAuMy5qc29uIl0sImlkIjoidXJuOnV1aWQ6MmQ5ZjRjODEtN2EzNi00ZTA1LWIxYzgtNjNmZTBhOTJkNTE3IiwidHlwZSI6WyJWZXJpZmlhYmxlQ3JlZGVudGlhbCIsIk9wZW5CYWRnZUNyZWRlbnRpYWwiXSwiaXNzdWVyIjp7ImlkIjoiZGlkOmtleTp6Nk1rajdQa1VjQmMyNURGbWUzeHVzWmJBemF3TDRZbW93RVhWWGNVZUtlWk4xdGIiLCJ0eXBlIjpbIlByb2ZpbGUiXSwibmFtZSI6IkNvbnRhaW5lciBQbGF0Zm9ybSBJbnN0aXR1dGUiLCJkZXNjcmlwdGlvbiI6ImZpY3Rpb25hbCB0ZXN0IGlzc3Vlcjsgc2VlIHRlc3RzL2ZpeHR1cmVzL1JFQURNRS5tZCJ9LCJ2YWxpZEZyb20iOiIyMDI2LTA5LTE3VDAwOjAwOjAwWiIsImNyZWRlbnRpYWxTdWJqZWN0Ijp7ImlkIjoiZGlkOmV4YW1wbGU6YjU3YTNlMDktMjRkMS00ZjhiLTkwYzYtZTE1NzNhZDQ4MmJmIiwidHlwZSI6WyJBY2hpZXZlbWVudFN1YmplY3QiXSwiYWNoaWV2ZW1lbnQiOnsiaWQiOiJodHRwczovL2F3YXJkcy5jb250YWluZXItcGxhdGZvcm0uZXhhbXBsZS9hY2hpZXZlbWVudHMvY2NwYSIsInR5cGUiOlsiQWNoaWV2ZW1lbnQiXSwibmFtZSI6IkNlcnRpZmllZCBDb250YWluZXIgUGxhdGZvcm0gQWRtaW5pc3RyYXRvciIsImRlc2NyaXB0aW9uIjoiT3BlcmF0ZXMgcHJvZHVjdGlvbiBjb250YWluZXIgcGxhdGZvcm1zOiBjbHVzdGVyIGxpZmVjeWNsZSwgd29ya2xvYWQgc2NoZWR1bGluZywgbmV0d29yayBwb2xpY3kgYW5kIGluY2lkZW50IHJlc3BvbnNlLiIsImNyaXRlcmlhIjp7Im5hcnJhdGl2ZSI6IlBhc3NlZCBhIHRocmVlLWhvdXIgcGVyZm9ybWFuY2UgZXhhbWluYXRpb24gYWdhaW5zdCBhIGxpdmUgY2x1c3Rlciwgc2NvcmVkIGJ5IHRhc2sgY29tcGxldGlvbiByYXRoZXIgdGhhbiBtdWx0aXBsZSBjaG9pY2UuIn19fX0.ZtDj3EKfUeqVukpgd38sFpzrAI9SKKr1eE50P7WZbg6CxsykDYnH1Jgp3PxK51bjVtTP-Fj56zB2OIACN-9CDQ",
+              "type": "EnvelopedVerifiableCredential"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

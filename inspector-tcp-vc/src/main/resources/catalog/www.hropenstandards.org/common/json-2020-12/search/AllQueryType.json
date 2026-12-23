@@ -1,0 +1,19 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "AllQueryType",
+    "title": "AllQueryType",
+    "description": "Set of all query types.",
+    "type": "object",
+    "allOf": [
+        {
+            "$ref": "LeafQueryType.json#"
+        },
+        {
+            "$ref": "BooleanQueryType.json#"
+        },
+        {
+            "$ref": "NestedQueryType.json#"
+        }
+    ]
+}

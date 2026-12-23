@@ -1,0 +1,282 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/contexts/VerifiableCredentialTrustedCareerProfileTypes-context.jsonld"
+  ],
+  "id": "urn:uuid:2b9d7c14-8f03-4a56-9e21-5d47c0a8b6e3",
+  "type": [
+    "VerifiableCredential",
+    "TrustedCareerProfileCredential"
+  ],
+  "issuer": "https://resume-builder.example",
+  "validFrom": "2026-03-05T11:00:00Z",
+  "credentialSubject": {
+    "id": "did:example:360a0e1e-c3f4-4fc4-9975-379889927d54",
+    "trustedCareerProfile": {
+      "type": "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/TrustedCareerProfileType.json",
+      "documentId": {
+        "value": "urn:uuid:6e1a9b58-d3f7-4c02-8b94-71ae205fd6c3",
+        "schemeId": "ResumeBuilderExample"
+      },
+      "person": {
+        "name": {
+          "formattedName": "Ellis Monday",
+          "given": "Ellis",
+          "family": "Monday"
+        }
+      },
+      "educationAndLearnings": [
+        {
+          "start": "2018",
+          "end": "2022",
+          "institution": {
+            "name": "Western High School, RSD"
+          },
+          "educationDegrees": [
+            {
+              "name": "High School Diploma",
+              "degreeGrantedStatus": "Granted",
+              "date": "2022-06"
+            }
+          ],
+          "verifications": [
+            {
+              "@context": [
+                "https://www.w3.org/2018/credentials/v1",
+                "https://purl.imsglobal.org/spec/clr/v2p0/context.json",
+                "https://purl.imsglobal.org/spec/ob/v3p0/context.json",
+                "https://purl.imsglobal.org/spec/ob/v3p0/extensions.json",
+                "https://w3id.org/security/suites/ed25519-2020/v1"
+              ],
+              "id": "http://example.edu/credentials/3732",
+              "type": [
+                "VerifiableCredential",
+                "ClrCredential"
+              ],
+              "issuer": {
+                "id": "urn:uuid:4ca4a241-fc3b-4d92-978e-f56fa96ae795",
+                "type": [
+                  "Profile"
+                ],
+                "name": "Western High School, RSD",
+                "address": {
+                  "type": [
+                    "Address"
+                  ],
+                  "addressLocality": "Riverwell",
+                  "addressRegion": "OR",
+                  "postalCode": "97229",
+                  "streetAddress": "4200 NW 185th Ave"
+                },
+                "parentOrg": {
+                  "id": "urn:uuid:9043d6f6-9aea-4095-a037-cf27860f696c",
+                  "type": [
+                    "Profile"
+                  ],
+                  "address": {
+                    "type": [
+                      "Address"
+                    ],
+                    "addressLocality": "Riverwell",
+                    "addressRegion": "OR",
+                    "postalCode": "97003",
+                    "streetAddress": "16550 SW Merlo Road"
+                  },
+                  "name": "Riverwell School District"
+                },
+                "url": "https://western.riverwell.k12.or.us/"
+              },
+              "issuanceDate": "2022-12-05T21:39:07Z",
+              "name": "Ellis Monday",
+              "credentialSubject": {
+                "type": [
+                  "ClrSubject"
+                ],
+                "id": "urn:uuid:360a0e1e-c3f4-4fc4-9975-379889927d54",
+                "verifiableCredential": [
+                  {
+                    "@context": [
+                      "https://www.w3.org/2018/credentials/v1",
+                      "https://purl.imsglobal.org/spec/ob/v3p0/context.json",
+                      "https://w3id.org/security/suites/ed25519-2020/v1"
+                    ],
+                    "id": "https://dc.imsglobal.org/wellspring/hub/ims/clr/v1p0/assertions/28326f9c00864ecf9c7065119658ca14",
+                    "type": [
+                      "VerifiableCredential",
+                      "AchievementCredential"
+                    ],
+                    "issuer": {
+                      "id": "urn:uuid:4ca4a241-fc3b-4d92-978e-f56fa96ae795",
+                      "type": [
+                        "Profile"
+                      ],
+                      "name": "Western High School, RSD",
+                      "address": {
+                        "type": [
+                          "Address"
+                        ],
+                        "addressLocality": "Riverwell",
+                        "addressRegion": "OR",
+                        "postalCode": "97229",
+                        "streetAddress": "4200 NW 185th Ave"
+                      },
+                      "parentOrg": {
+                        "id": "urn:uuid:9043d6f6-9aea-4095-a037-cf27860f696c",
+                        "type": [
+                          "Profile"
+                        ],
+                        "address": {
+                          "type": [
+                            "Address"
+                          ],
+                          "addressLocality": "Riverwell",
+                          "addressRegion": "OR",
+                          "postalCode": "97003",
+                          "streetAddress": "16550 SW Merlo Road"
+                        },
+                        "name": "Riverwell School District"
+                      },
+                      "url": "https://western.riverwell.k12.or.us/"
+                    },
+                    "issuanceDate": "2018-06-06T00:00:00Z",
+                    "name": "Nurse Assistant 1 Program with Licensure",
+                    "credentialSubject": {
+                      "id": "did:example:ebfeb1f712ebc6f1c276e12ec21",
+                      "type": [
+                        "AchievementSubject"
+                      ],
+                      "achievement": {
+                        "id": "urn:uuid:3314c2c0-2ee9-4183-838b-470c15ddfb08",
+                        "type": [
+                          "Achievement"
+                        ],
+                        "name": "Nurse Assistant 1 Program with Licensure",
+                        "achievementType": "Diploma",
+                        "description": "In this program, you'll: explore the human body, diseases, prevention, and treatment; practice proper patient care; measure vital signs and obtain certifications in CPR, AED, and first aid; develop healthcare specific communication skills interacting with co-workers, patients, and families; communicate health information accurately and professionally; adhere to safety, privacy, legal, and ethical practices essential in a healthcare workplace.",
+                        "criteria": {
+                          "narrative": "In this program, you'll: explore the human body, diseases, prevention, and treatment; practice proper patient care; measure vital signs and obtain certifications in CPR, AED, and first aid; develop healthcare specific communication skills interacting with co-workers, patients, and families; communicate health information accurately and professionally; adhere to safety, privacy, legal, and ethical practices essential in a healthcare workplace."
+                        }
+                      }
+                    },
+                    "proof": [
+                      {
+                        "type": "Ed25519Signature2020",
+                        "created": "2022-12-06T00:39:48Z",
+                        "verificationMethod": "urn:uuid:4ca4a241-fc3b-4d92-978e-f56fa96ae795#z6MkvPtd1obkkDcUt3Dzb6gU3K7pcbo1SVsAMttUgeRp1rYH",
+                        "proofPurpose": "assertionMethod",
+                        "proofValue": "z4tBVjPjbkuDzuZAooAn5KREsDq7ycS5suxgZzzSuqcs2EwEQMLAm1Fr4PanHnydnKz9kT3pbMwQByHEDJMHcCKq"
+                      }
+                    ]
+                  },
+                  {
+                    "@context": [
+                      "https://www.w3.org/2018/credentials/v1",
+                      "https://purl.imsglobal.org/spec/ob/v3p0/context.json",
+                      "https://w3id.org/security/suites/ed25519-2020/v1"
+                    ],
+                    "id": "https://dc.imsglobal.org/wellspring/hub/ims/clr/v1p0/assertions/ba186a42adf94ba4a9bd6d4ed5b9e5ca",
+                    "type": [
+                      "VerifiableCredential",
+                      "AchievementCredential"
+                    ],
+                    "issuer": {
+                      "id": "urn:uuid:4ca4a241-fc3b-4d92-978e-f56fa96ae795",
+                      "type": [
+                        "Profile"
+                      ],
+                      "name": "Western High School, RSD",
+                      "address": {
+                        "type": [
+                          "Address"
+                        ],
+                        "addressLocality": "Riverwell",
+                        "addressRegion": "OR",
+                        "postalCode": "97229",
+                        "streetAddress": "4200 NW 185th Ave"
+                      },
+                      "parentOrg": {
+                        "id": "urn:uuid:9043d6f6-9aea-4095-a037-cf27860f696c",
+                        "type": [
+                          "Profile"
+                        ],
+                        "address": {
+                          "type": [
+                            "Address"
+                          ],
+                          "addressLocality": "Riverwell",
+                          "addressRegion": "OR",
+                          "postalCode": "97003",
+                          "streetAddress": "16550 SW Merlo Road"
+                        },
+                        "name": "Riverwell School District"
+                      },
+                      "url": "https://western.riverwell.k12.or.us/"
+                    },
+                    "issuanceDate": "2018-06-06T00:00:00Z",
+                    "name": "Health Careers 1",
+                    "description": "This full year introductory course is for the student who has an interest in exploring or pursuing a career in health services. Students will learn core knowledge and skills common to major health careers. Areas of emphasis are medical terminology, medical ethics, safety in health care, career exploration, self-assessment portfolios, empathy, and some basic health care skills. Students will be involved in community health projects such as elementary school health screenings, blood drives and other related community experience. These students have the opportunity to be involved with Health Occupations Students of America (HOSA), a pre-professional organization of potential health care workers. The Red Cross course, Responding to Emergencies is part of the curriculum in which students will explore and demonstrate basic first aid, first aid in remote settings, healthcare professional CPR for adult, child and infant, and educational training in Automated External Defibrillation (AED).",
+                    "credentialSubject": {
+                      "id": "urn:uuid:360a0e1e-c3f4-4fc4-9975-379889927d54",
+                      "type": [
+                        "AchievementSubject"
+                      ],
+                      "achievement": {
+                        "id": "urn:uuid:bb9a27e6-3a2d-413b-b0c7-97ef9dfdde22",
+                        "type": [
+                          "Achievement"
+                        ],
+                        "name": "Health Careers 1",
+                        "description": "This full year introductory course is for the student who has an interest in exploring or pursuing a career in health services. Students will learn core knowledge and skills common to major health careers. Areas of emphasis are medical terminology, medical ethics, safety in health care, career exploration, self-assessment portfolios, empathy, and some basic health care skills. Students will be involved in community health projects such as elementary school health screenings, blood drives and other related community experience. These students have the opportunity to be involved with Health Occupations Students of America (HOSA), a pre-professional organization of potential health care workers. The Red Cross course, Responding to Emergencies is part of the curriculum in which students will explore and demonstrate basic first aid, first aid in remote settings, healthcare professional CPR for adult, child and infant, and educational training in Automated External Defibrillation (AED).",
+                        "criteria": {
+                          "narrative": "This full year introductory course is for the student who has an interest in exploring or pursuing a career in health services. Students will learn core knowledge and skills common to major health careers. Areas of emphasis are medical terminology, medical ethics, safety in health care, career exploration, self-assessment portfolios, empathy, and some basic health care skills. Students will be involved in community health projects such as elementary school health screenings, blood drives and other related community experience. These students have the opportunity to be involved with Health Occupations Students of America (HOSA), a pre-professional organization of potential health care workers. The Red Cross course, Responding to Emergencies is part of the curriculum in which students will explore and demonstrate basic first aid, first aid in remote settings, healthcare professional CPR for adult, child and infant, and educational training in Automated External Defibrillation (AED)."
+                        },
+                        "achievementType": "Course",
+                        "fieldOfStudy": "Health Care",
+                        "resultDescription": [
+                          {
+                            "type": [
+                              "ResultDescription"
+                            ],
+                            "id": "urn:uuid:40a1534b-dd30-48db-a6e9-a0de9e8dc46a",
+                            "name": "Grade",
+                            "resultType": "LetterGrade"
+                          }
+                        ]
+                      }
+                    },
+                    "proof": [
+                      {
+                        "type": "Ed25519Signature2020",
+                        "created": "2022-12-06T00:39:48Z",
+                        "verificationMethod": "urn:uuid:4ca4a241-fc3b-4d92-978e-f56fa96ae795#z6MkvPtd1obkkDcUt3Dzb6gU3K7pcbo1SVsAMttUgeRp1rYH",
+                        "proofPurpose": "assertionMethod",
+                        "proofValue": "z2keezNjUz6dMTKq7Atp44WjMpmznDbuYJJ6K6k4uVu6rhnmdrwzJX2wVe1oJmA7qASiJdFme57oe1KSbzDaBZ1nR"
+                      }
+                    ]
+                  }
+                ],
+                "association": [
+                  {
+                    "type": "Association",
+                    "associationType": "isParentOf",
+                    "sourceId": "urn:uuid:3314c2c0-2ee9-4183-838b-470c15ddfb08",
+                    "targetId": "urn:uuid:bb9a27e6-3a2d-413b-b0c7-97ef9dfdde22"
+                  }
+                ]
+              },
+              "proof": [
+                {
+                  "type": "Ed25519Signature2020",
+                  "created": "2022-12-06T00:39:49Z",
+                  "verificationMethod": "urn:uuid:4ca4a241-fc3b-4d92-978e-f56fa96ae795#z6MkvPtd1obkkDcUt3Dzb6gU3K7pcbo1SVsAMttUgeRp1rYH",
+                  "proofPurpose": "assertionMethod",
+                  "proofValue": "zJ84GQF9BXygjVStk53DUiRr4JtDHbPZaedD6WAA6DhCPGffCRjZT97ofknfkBpqsNTKj1yDLFJfJnQKseaLnEmk"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

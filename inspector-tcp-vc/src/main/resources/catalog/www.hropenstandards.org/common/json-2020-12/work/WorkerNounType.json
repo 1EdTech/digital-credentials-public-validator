@@ -1,0 +1,16 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "WorkerNounType",
+    "title": "WorkerType",
+    "description": "Worker is a Person Role and is defined as someone who performs labor for an organization. Worker is an abstraction for other more specific work-related roles, for example, Employee and Contractor.",
+    "type": "object",
+    "allOf": [
+        {
+            "$ref": "WorkerType.json#"
+        },
+        {
+            "$ref": "../base/NounType.json#"
+        }
+    ]
+}

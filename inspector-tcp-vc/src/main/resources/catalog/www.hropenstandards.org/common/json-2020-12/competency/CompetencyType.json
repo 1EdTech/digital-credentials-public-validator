@@ -1,0 +1,19 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "CompetencyType",
+    "title": "CompetencyType",
+    "description": "Represents competency types in HR Open Standards.",
+    "type": "object",
+    "properties": {
+        "personCompetency": {
+            "$ref": "PersonCompetencyType.json#"
+        },
+        "positionCompetency": {
+            "$ref": "PositionCompetencyType.json#"
+        },
+        "specifiedCompetency": {
+            "$ref": "SpecifiedCompetencyType.json#"
+        }
+    }
+}

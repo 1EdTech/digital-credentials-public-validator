@@ -1,0 +1,12 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "PatentStatusCodeList",
+    "title": "PatentStatusCodeList",
+    "description": "Patent status codelist.",
+    "enum": [
+        "Filed",
+        "Issued",
+        "Pending"
+    ]
+}

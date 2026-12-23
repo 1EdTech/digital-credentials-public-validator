@@ -1,0 +1,8 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "SimpleTextType",
+    "title": "SimpleTextType",
+    "description": "Simple (string) text to be used when metadata describing the language is not needed.",
+    "type": "string"
+}

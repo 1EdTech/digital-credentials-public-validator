@@ -1,0 +1,341 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/contexts/VerifiableCredentialTrustedCareerProfileTypes-context.jsonld"
+  ],
+  "id": "urn:uuid:c81f5a37-4e60-49b2-b7d3-2a06e18fc95b",
+  "type": [
+    "VerifiableCredential",
+    "TrustedCareerProfileCredential"
+  ],
+  "issuer": "did:key:z6Mkj7PkUcBc25DFme3xusZbAzawL4YmowEXVXcUeKeZN1tb",
+  "validFrom": "2026-03-04T09:20:00Z",
+  "credentialSubject": {
+    "id": "did:example:c9f4a27e-51b0-4d68-bb2a-0f7e93c1d845",
+    "trustedCareerProfile": {
+      "type": "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/TrustedCareerProfileType.json",
+      "documentId": {
+        "value": "urn:uuid:b0937fd2-6c41-4a8e-91d5-7f2ac604e183",
+        "schemeId": "ResumeBuilderExample"
+      },
+      "person": {
+        "name": {
+          "formattedName": "Priya Raman",
+          "given": "Priya",
+          "family": "Raman"
+        }
+      },
+      "communication": {
+        "email": [
+          {
+            "useCode": "private",
+            "address": "priya.raman@mailbox.example"
+          }
+        ]
+      },
+      "job": {
+        "JDXjobDescription": {
+          "identifiers": [
+            {
+              "value": "1f6b30da-57c4-42e9-8d10-4c73a9e05b28",
+              "schemeId": "UUID",
+              "description": "Open Software Foundation (OSF) Distributed Computing Environment (DCE) Universally Unique Identifier",
+              "schemeLink": "https://pubs.opengroup.org/onlinepubs/9696989899/chap5.htm#tagcjh_08_02_01_01"
+            }
+          ],
+          "title": "Senior Marketing Manager",
+          "name": "Senior Marketing Manager, Demand Generation",
+          "positionID": "J12345",
+          "dateCreated": "2026-02-10T08:00:00Z",
+          "dateModified": "2026-02-24T16:30:00Z",
+          "inLanguage": {
+            "language": "en-US"
+          },
+          "descriptions": [
+            "Lead ACME's marketing team of nine, owning brand, content and the demand-generation programme end to end."
+          ],
+          "qualificationSummary": [
+            "Eight or more years in B2B software marketing, at least three of them leading a team."
+          ],
+          "hiringOrganization": {
+            "name": "ACME Corp.",
+            "legalName": "ACME Corporation",
+            "url": "https://www.acmecorp.example",
+            "naics": "541613",
+            "numberOfEmployees": 640,
+            "address": {
+              "line": "1200 Wynkoop Street",
+              "city": "Denver",
+              "countryCode": "US",
+              "postalCode": "80202"
+            }
+          },
+          "employmentUnit": {
+            "name": "Revenue Marketing",
+            "department": {
+              "name": "Marketing"
+            }
+          },
+          "jobLocation": {
+            "name": "ACME Denver headquarters",
+            "address": {
+              "line": "1200 Wynkoop Street",
+              "city": "Denver",
+              "countryCode": "US",
+              "postalCode": "80202"
+            }
+          },
+          "jobLocationTypes": [
+            "Hybrid"
+          ],
+          "jobTerms": [
+            {
+              "name": "Regular"
+            }
+          ],
+          "workHours": [
+            "Monday-Friday"
+          ],
+          "workLanguages": [
+            {
+              "name": "English"
+            }
+          ],
+          "industries": [
+            "Computer Software"
+          ],
+          "industryCodes": [
+            {
+              "name": "Software Publishers",
+              "termCode": "513210",
+              "inDefinedTermSet": {
+                "name": "North American Industry Classification System",
+                "url": "https://www.census.gov/naics/"
+              }
+            }
+          ],
+          "responsibilities": [
+            {
+              "name": "Pipeline ownership",
+              "descriptions": [
+                "Set the quarterly pipeline target with sales and run the programmes that deliver it."
+              ],
+              "annotation": {
+                "required": true,
+                "requiredAtHiring": true,
+                "acquiredInternally": false
+              }
+            },
+            {
+              "name": "Team leadership",
+              "descriptions": [
+                "Manage and develop a team of nine across content, paid and lifecycle marketing."
+              ],
+              "annotation": {
+                "required": true,
+                "requiredAtHiring": true
+              }
+            }
+          ],
+          "tasks": [
+            {
+              "name": "Campaign planning",
+              "descriptions": [
+                "Plan and sequence quarterly integrated campaigns against the pipeline target."
+              ],
+              "annotation": {
+                "required": true,
+                "acquisitionDifficulty": 3
+              }
+            },
+            {
+              "name": "Attribution reporting",
+              "descriptions": [
+                "Report multi-touch attribution to the executive team each month."
+              ],
+              "annotation": {
+                "required": true
+              }
+            }
+          ],
+          "workActivities": [
+            {
+              "name": "Communicating with Supervisors, Peers, or Subordinates",
+              "termCode": "4.A.4.a.2",
+              "inDefinedTermSet": {
+                "name": "O*NET Work Activities",
+                "url": "https://www.onetonline.org/find/descriptor/browse/4.A"
+              }
+            }
+          ],
+          "knowledge": [
+            {
+              "name": "Sales and Marketing",
+              "termCode": "2.C.1.b",
+              "descriptions": [
+                "Knowledge of principles and methods for showing, promoting and selling products or services."
+              ],
+              "inDefinedTermSet": {
+                "name": "O*NET Knowledge",
+                "url": "https://www.onetonline.org/find/descriptor/browse/2.C"
+              },
+              "annotation": {
+                "required": true,
+                "requiredAtHiring": true
+              }
+            }
+          ],
+          "skills": [
+            {
+              "name": "Demand Generation",
+              "descriptions": [
+                "Designing and running multi-channel programmes that create and accelerate pipeline."
+              ],
+              "annotation": {
+                "required": true,
+                "requiredAtHiring": true,
+                "acquiredInternally": false,
+                "acquisitionDifficulty": 4
+              }
+            },
+            {
+              "name": "Marketing Analytics",
+              "descriptions": [
+                "Querying and interpreting campaign and funnel data to direct spend."
+              ],
+              "annotation": {
+                "required": true,
+                "preferred": true
+              }
+            }
+          ],
+          "competencies": [
+            {
+              "name": "Strategic Thinking",
+              "annotation": {
+                "preferred": true,
+                "acquiredInternally": true
+              }
+            }
+          ],
+          "technologies": [
+            {
+              "name": "Marketing automation platform"
+            },
+            {
+              "name": "SQL"
+            }
+          ],
+          "educationLevels": [
+            {
+              "name": "Bachelor's Degree"
+            }
+          ],
+          "minimumEducation": [
+            {
+              "descriptions": [
+                "Bachelor's degree in marketing, communications, business or a related field."
+              ],
+              "educationLevels": [
+                {
+                  "name": "Bachelor's Degree"
+                }
+              ],
+              "levelCode": {
+                "name": "Undergraduate"
+              }
+            }
+          ],
+          "preferredCredentials": [
+            {
+              "credentialCategory": {
+                "name": "Professional Certification"
+              },
+              "descriptions": [
+                "A recognised marketing-analytics certification."
+              ],
+              "program": "Digital Marketing Analytics"
+            }
+          ],
+          "minimumExperiences": [
+            {
+              "descriptions": [
+                "Eight years in B2B software marketing."
+              ],
+              "duration": "P8Y",
+              "experienceCategories": [
+                {
+                  "name": "Work Experience"
+                }
+              ],
+              "levelCode": {
+                "name": "Senior"
+              }
+            }
+          ],
+          "preferredExperiences": [
+            {
+              "descriptions": [
+                "Three years managing a marketing team of five or more."
+              ],
+              "duration": "P3Y"
+            }
+          ],
+          "requiredAssessments": [
+            {
+              "areaAssessed": "Campaign planning",
+              "assessmentMethod": {
+                "name": "Portfolio review"
+              },
+              "descriptions": [
+                "Candidates present two campaigns they planned and the pipeline they produced."
+              ]
+            }
+          ],
+          "reportingRelationships": [
+            "Reports to the Chief Revenue Officer"
+          ],
+          "incentiveCompensation": [
+            "Annual bonus of up to 20% against pipeline attainment."
+          ],
+          "travelRequirements": [
+            "Up to four trips a year for field events."
+          ],
+          "physicalRequirements": [
+            "Ability to work at a computer workstation for extended periods."
+          ],
+          "citizenshipRequirements": [
+            {
+              "name": "Authorised to work in the United States"
+            }
+          ],
+          "securityClearanceRequirements": [
+            "None"
+          ],
+          "disclaimers": [
+            "ACME Corp. is an equal opportunity employer."
+          ]
+        }
+      },
+      "skills": [
+        {
+          "name": "Demand Generation",
+          "yearsOfExperience": 9,
+          "lastUsedDate": "2026-02-27"
+        },
+        {
+          "name": "Marketing Analytics",
+          "yearsOfExperience": 7
+        }
+      ]
+    }
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "created": "2026-09-17T00:00:00Z",
+    "verificationMethod": "did:key:z6Mkj7PkUcBc25DFme3xusZbAzawL4YmowEXVXcUeKeZN1tb#z6Mkj7PkUcBc25DFme3xusZbAzawL4YmowEXVXcUeKeZN1tb",
+    "cryptosuite": "eddsa-rdfc-2022",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z3Wxi3hVd4UuqcTxxR4WLt1EnCDbYArNpqWdXEy96otWwcD5u9chVpR7ea6K9m1CunMLbCj5WAVnkSQ2ESS9A39QG"
+  }
+}

@@ -1,0 +1,26 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "WorkAllocationType",
+    "title": "WorkAllocationType",
+    "description": "The payrate for a block of items completed.",
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {
+            "typeCode": {
+                "type": "string"
+            },
+            "quantityLimit": {
+                "type": "number"
+            },
+            "payRate": {
+                "$ref": "PayRateType.json#"
+            }
+        },
+        "minProperties": 2,
+        "required": [
+            "payRate"
+        ]
+    }
+}

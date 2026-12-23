@@ -1,0 +1,8 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "PercentType",
+    "title": "PercentType",
+    "description": "A percent is a value representing a fraction of one hundred, expressed as a quotient.",
+    "type": "number"
+}

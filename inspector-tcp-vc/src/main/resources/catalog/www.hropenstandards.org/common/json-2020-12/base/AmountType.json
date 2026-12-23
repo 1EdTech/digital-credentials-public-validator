@@ -1,0 +1,21 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "AmountType",
+    "title": "AmountType",
+    "description": "An amount is a number of monetary units specified in a currency.",
+    "type": "object",
+    "properties": {
+        "value": {
+            "description": "The value of the amount.",
+            "type": "number"
+        },
+        "currency": {
+            "description": "The currency of the amount.",
+            "$ref": "../codelist/CurrencyCodeList.json#"
+        }
+    },
+    "required": [
+        "value"
+    ]
+}

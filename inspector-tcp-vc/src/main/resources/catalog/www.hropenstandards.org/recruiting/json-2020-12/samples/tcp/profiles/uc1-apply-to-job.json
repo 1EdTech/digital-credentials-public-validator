@@ -1,0 +1,248 @@
+{
+  "type": "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/TrustedCareerProfileType.json",
+  "documentId": {
+    "value": "71202e91-a760-4173-a595-97bdfb514a63"
+  },
+  "person": {
+    "name": {
+      "formattedName": "Gunilla Klein",
+      "given": "Gunilla",
+      "family": "Klein"
+    }
+  },
+  "communication": {
+    "address": [
+      {
+        "city": "Frankfurt am Main",
+        "line": "Römerberg 23",
+        "postalCode": "60311",
+        "countryCode": "DE",
+        "useCode": "ResidenceAddress"
+      }
+    ],
+    "phone": [
+      {
+        "useCode": "private",
+        "preference": 1,
+        "formattedNumber": "+49 2032220202",
+        "countryDialingCode": "49",
+        "areaDialingCode": "203",
+        "dialNumber": "2220202"
+      }
+    ],
+    "email": [
+      {
+        "useCode": "private",
+        "address": "gunilla.klein@example.com"
+      }
+    ],
+    "web": [
+      {
+        "name": "Linkedin",
+        "url": "https://linkedin.com/in/gunillaklein"
+      }
+    ]
+  },
+  "narratives": [
+    {
+      "name": "Objective",
+      "texts": [
+        {
+          "name": "goal",
+          "lines": [
+            "Looking for a corporate consulting job where my skills can be fully embraced. I have 10 years experience in the corporate consulting world."
+          ]
+        }
+      ]
+    }
+  ],
+  "job": {
+    "positionOpening": {
+      "documentId": {
+        "value": "J12345",
+        "schemeId": "ATS"
+      },
+      "positionProfiles": [
+        {
+          "positionId": {
+            "value": "EXT-J12345",
+            "schemeId": "ATS"
+          },
+          "positionTitle": "Corporate Consultant",
+          "positionOrganizations": [
+            {
+              "name": "Corporate Consulting SE",
+              "domainName": "dns:www.corporateconsultingse.com"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "skills": [
+    {
+      "name": "Project Management",
+      "comments": [
+        "I have 5 years of Project Management experience learned on the job."
+      ],
+      "yearsOfExperience": 5
+    }
+  ],
+  "educationAndLearnings": [
+    {
+      "start": "1996",
+      "end": "2000",
+      "institution": {
+        "name": "University of California, Berkeley",
+        "communication": {
+          "address": [
+            {
+              "countryCode": "US",
+              "countrySubDivisions": [
+                {
+                  "type": "state",
+                  "value": "CA"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "educationDegrees": [
+        {
+          "name": "Bachelor of Commerce",
+          "iscedEducationLevelCode": "6",
+          "degreeGrantedStatus": "Granted",
+          "date": "2000",
+          "specializations": [
+            {
+              "name": "Corporate Business",
+              "type": "major"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "institution": {
+        "tradeName": "North Carolina State University",
+        "domainName": "dns:www.ncsu.edu"
+      },
+      "educationDegrees": [
+        {
+          "name": "Computer Science, Cybersecurity Concentration, B.S.",
+          "degreeGrantedStatus": "Granted",
+          "date": "2011-05"
+        }
+      ],
+      "verifications": [
+        {
+          "@context": [
+            "https://www.w3.org/ns/credentials/v2",
+            "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+          ],
+          "id": "https://registrar.ncsu.example/credentials/1872",
+          "type": [
+            "VerifiableCredential",
+            "OpenBadgeCredential"
+          ],
+          "name": "Bachelor of Science in Computer Science",
+          "issuer": {
+            "id": "https://registrar.ncsu.example",
+            "type": "Profile",
+            "name": "North Carolina State University, Office of the Registrar"
+          },
+          "validFrom": "2011-05-14T00:00:00Z",
+          "credentialSubject": {
+            "id": "did:example:ebfeb1f712ebc6f1c276e12ec21",
+            "type": "AchievementSubject",
+            "achievement": {
+              "id": "https://registrar.ncsu.example/achievements/bs-computer-science-cybersecurity",
+              "type": "Achievement",
+              "achievementType": "BachelorDegree",
+              "name": "Computer Science, Cybersecurity Concentration, B.S.",
+              "description": "Bachelor of Science in Computer Science with a concentration in cybersecurity.",
+              "criteria": {
+                "narrative": "Completion of 120 credit hours including the cybersecurity concentration sequence, with a cumulative GPA of at least 2.0."
+              },
+              "fieldOfStudy": "Computer Science"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "employmentHistories": [
+    {
+      "organization": {
+        "tradeName": "AllSoftware",
+        "domainName": "dns:allsoftware.com",
+        "communication": {
+          "web": [
+            {
+              "url": "http://www.allsoftware.com/contactus"
+            }
+          ]
+        }
+      },
+      "positionHistories": [
+        {
+          "title": "Corporate Project Manager",
+          "location": {
+            "city": "New York City, NY",
+            "postalCode": "89440",
+            "countryCode": "US"
+          },
+          "organization": {
+            "responsibilityCode": "Unit",
+            "name": "Corporate IT"
+          },
+          "resourceRelationshipCode": "Employee",
+          "end": "2022-11-04",
+          "start": "2012-10-01",
+          "current": false
+        }
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Product Management Certificate",
+      "status": "Active",
+      "firstIssued": "2014-08-25",
+      "effectiveTimePeriod": {
+        "validTo": "2024-08-25T00:00:00Z",
+        "validFrom": "2014-08-25T00:00:00Z"
+      },
+      "issuingAuthority": {
+        "tradeName": "Cornell University",
+        "domainName": "dns:www.cornell.edu",
+        "communication": {
+          "address": [
+            {
+              "city": "Ithica, NY"
+            }
+          ]
+        }
+      },
+      "verifications": [
+        {
+          "reference": "https://online.cornell.edu/credentials/public/8798798798"
+        }
+      ]
+    }
+  ],
+  "attachments": [
+    {
+      "descriptions": [
+        "Resume"
+      ],
+      "content": {
+        "value": "R3VuaWxsYSBLbGVpbiAtIENWClLDtm1lcmJlcmcgMjMsIEZyYW5rZnVydCBhbSBNYWluLCBHZXJtYW4gNjAzMQpNb2JpbGU6ICs0OSAyMDMyMjIwMjAyCmd1bmlsbGEua2xlaW5AZXhhbXBsZS5jb20KaHR0cHM6Ly9saW5rZWRpbi5jb20vaW4vZ3VuaWxsYWtsZWlu",
+        "encoding": "base64",
+        "mimeType": "text/plain",
+        "filename": "gunillaklein.txt"
+      }
+    }
+  ]
+}

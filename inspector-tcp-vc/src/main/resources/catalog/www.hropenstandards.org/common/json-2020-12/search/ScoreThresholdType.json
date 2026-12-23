@@ -1,0 +1,19 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "ScoreThresholdType",
+    "title": "ScoreThresholdType",
+    "description": "(Lower/upper) threshold of score.",
+    "type": "object",
+    "properties": {
+        "minimumThreshold": {
+            "description": "Lower/minimum threshold for score.",
+            "type": "number"
+        },
+        "maximumThreshold": {
+            "description": "Upper/maximum threshold for score.",
+            "type": "number"
+        }
+    },
+    "minProperties": 1
+}

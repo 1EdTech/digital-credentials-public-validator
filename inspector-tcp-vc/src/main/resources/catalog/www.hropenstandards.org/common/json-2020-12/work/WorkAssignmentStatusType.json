@@ -1,0 +1,37 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "WorkAssignmentStatusType",
+    "title": "WorkAssignmentStatusType",
+    "description": "The status of the worker's assignment to a job or position.",
+    "$defs": {
+        "WorkAssignmentStatusCodeList": {
+            "title": "WorkAssignmentStatusCodeList",
+            "enum": [
+                "Pending",
+                "Active",
+                "Inactive",
+                "Terminated"
+            ]
+        }
+    },
+    "type": "object",
+    "properties": {
+        "statusCode": {
+            "description": "The status of the worker's assignment to a job or position. Values are Pending, Active, Inactive, Terminated.",
+            "$ref": "#/$defs/WorkAssignmentStatusCodeList"
+        },
+        "statusDate": {
+            "description": "The date on which the worker assignment status changed.",
+            "$ref": "../base/DateType.json#"
+        },
+        "description": {
+            "description": "A description of the status.",
+            "$ref": "../base/TextType.json#"
+        },
+        "reasonCode": {
+            "description": "The reason for the work assignment status. ",
+            "$ref": "../base/TextType.json#"
+        }
+    }
+}

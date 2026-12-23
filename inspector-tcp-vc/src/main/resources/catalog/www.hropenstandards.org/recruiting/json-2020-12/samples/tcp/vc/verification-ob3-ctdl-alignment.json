@@ -1,0 +1,114 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/contexts/VerifiableCredentialTrustedCareerProfileTypes-context.jsonld"
+  ],
+  "id": "urn:uuid:5c30e9a7-1b64-4d82-af09-73e2185cb4d6",
+  "type": [
+    "VerifiableCredential",
+    "TrustedCareerProfileCredential"
+  ],
+  "issuer": "https://resume-builder.example",
+  "validFrom": "2026-03-05T15:10:00Z",
+  "credentialSubject": {
+    "id": "did:example:alex-rivera-123",
+    "trustedCareerProfile": {
+      "type": "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/TrustedCareerProfileType.json",
+      "documentId": {
+        "value": "urn:uuid:8d2f4b61-c073-4e95-b1a8-06f3579de2c4",
+        "schemeId": "ResumeBuilderExample"
+      },
+      "person": {
+        "name": {
+          "formattedName": "Alex Rivera",
+          "given": "Alex",
+          "family": "Rivera"
+        }
+      },
+      "skills": [
+        {
+          "name": "Program Management",
+          "yearsOfExperience": 2,
+          "comments": [
+            "Assessed at the Developing level through supervised volunteer service."
+          ],
+          "verifications": [
+            {
+              "@context": [
+                "https://www.w3.org/ns/credentials/v2",
+                "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+              ],
+              "type": [
+                "VerifiableCredential",
+                "OpenBadgeCredential"
+              ],
+              "id": "urn:uuid:91a2b3c4-d5e6-7890-abcd-ef1234567891",
+              "issuer": {
+                "id": "did:example:first-harvest-food-bank",
+                "type": "Profile",
+                "name": "First Harvest Food Bank",
+                "url": "https://www.firstharvest.example.org",
+                "description": "A non-profit charity dedicated to providing dignified food assistance, education, and advocacy.",
+                "address": {
+                  "type": "Address",
+                  "streetAddress": "123 ABC Avenue",
+                  "addressLocality": "San Jose",
+                  "addressRegion": "CA",
+                  "postalCode": "12345",
+                  "addressCountry": "US"
+                }
+              },
+              "validFrom": "2026-06-15T00:00:00Z",
+              "credentialSubject": {
+                "type": "AchievementSubject",
+                "id": "did:example:alex-rivera-123",
+                "result": [
+                  {
+                    "type": "Result",
+                    "resultDescription": "urn:uuid:b2c3d4e5-0001-4000-b000-000000000001",
+                    "value": "Developing"
+                  }
+                ],
+                "achievement": {
+                  "id": "urn:uuid:a1b2c3d4-0001-4000-a000-000000000002",
+                  "type": "Achievement",
+                  "achievementType": "Achievement",
+                  "name": "Volunteer Skills Assessment",
+                  "description": "Assessment of program management competency demonstrated through volunteer service at First Harvest Food Bank.",
+                  "criteria": {
+                    "narrative": "Volunteer is assessed on program management competency through supervisor observation, project deliverables, and portfolio review. Evaluators rate performance on a four-level mastery scale (Novice, Developing, Proficient, Advanced)."
+                  },
+                  "resultDescription": [
+                    {
+                      "id": "urn:uuid:b2c3d4e5-0001-4000-b000-000000000001",
+                      "type": "ResultDescription",
+                      "name": "Program Management",
+                      "resultType": "Result",
+                      "allowedValue": [
+                        "Novice",
+                        "Developing",
+                        "Proficient",
+                        "Advanced"
+                      ],
+                      "alignment": [
+                        {
+                          "type": "Alignment",
+                          "targetUrl": "https://sandbox.credentialengineregistry.org/resources/ce-317852b7-0ee9-46a9-b288-2017d18e22a7",
+                          "targetName": "Program Management",
+                          "targetDescription": "Knowledge of program management principles and practices",
+                          "targetFramework": "NICE Framework Components - Knowledge and Skill Statements",
+                          "targetCode": "K0798",
+                          "targetType": "ceasn:Competency"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

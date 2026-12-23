@@ -1,0 +1,112 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/contexts/VerifiableCredentialTrustedCareerProfileTypes-context.jsonld"
+  ],
+  "id": "urn:uuid:9e4b1d76-53af-4c28-9017-8b6d20fa3c5e",
+  "type": ["VerifiableCredential", "TrustedCareerProfileCredential"],
+  "issuer": "https://resume-builder.example",
+  "validFrom": "2026-03-05T13:40:00Z",
+  "credentialSubject": {
+    "id": "did:example:4d8c0b19-72e5-4f36-a0d1-9c63be47f280",
+    "trustedCareerProfile": {
+      "type": "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/TrustedCareerProfileType.json",
+      "documentId": {
+        "value": "urn:uuid:f3a5c802-1e97-4b6d-85c0-2da71f9046b8",
+        "schemeId": "ResumeBuilderExample"
+      },
+      "person": {
+        "name": {
+          "formattedName": "Samuel Adeyemi",
+          "given": "Samuel",
+          "family": "Adeyemi"
+        }
+      },
+      "communication": {
+        "email": [
+          {
+            "useCode": "private",
+            "address": "s.adeyemi@mailbox.example"
+          }
+        ]
+      },
+      "employmentHistories": [
+        {
+          "organization": {
+            "tradeName": "Harbour Logistics",
+            "domainName": "dns:www.harbour-logistics.example"
+          },
+          "positionHistories": [
+            {
+              "title": "Fleet Operations Supervisor",
+              "start": "2021-02-01",
+              "end": "2025-11-14",
+              "current": false,
+              "resourceRelationshipCode": "Employee",
+              "location": {
+                "city": "Tacoma",
+                "countryCode": "US"
+              }
+            }
+          ],
+          "verifications": [
+            {
+              "verifyingOrganization": {
+                "tradeName": "Harbour Logistics",
+                "domainName": "dns:www.harbour-logistics.example",
+                "communication": {
+                  "web": [
+                    {
+                      "url": "https://www.harbour-logistics.example/employment-verification"
+                    }
+                  ]
+                },
+                "contacts": [
+                  {
+                    "roleCode": "HR",
+                    "name": {
+                      "formattedName": "Dana Okafor"
+                    },
+                    "communication": {
+                      "email": [
+                        {
+                          "address": "verifications@harbour-logistics.example"
+                        }
+                      ],
+                      "phone": [
+                        {
+                          "useCode": "business",
+                          "formattedNumber": "+1 253-555-0188"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "licenses": [
+        {
+          "name": "Commercial Driver's License, Class A",
+          "status": "Active",
+          "firstIssued": "2019-06-11",
+          "effectiveTimePeriod": {
+            "validFrom": "2024-06-11",
+            "validTo": "2028-06-10"
+          },
+          "issuingAuthority": {
+            "tradeName": "Washington State Department of Licensing"
+          },
+          "verifications": [
+            {
+              "reference": "https://cdl-verify.dol.wa.example/records/WA-CDLA-4471822",
+              "scheme": "https://cdl-verify.dol.wa.example/scheme/v1"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

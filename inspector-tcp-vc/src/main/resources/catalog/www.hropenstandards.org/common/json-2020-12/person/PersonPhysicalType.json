@@ -1,0 +1,16 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "PersonPhysicalType",
+    "title": "PersonPhysicalType",
+    "description": "A schema that represents a person along with their physical data.",
+    "type": "object",
+    "allOf": [
+        {
+            "$ref": "PersonBaseType.json#"
+        },
+        {
+            "$ref": "PersonPhysicalInclusion.json#"
+        }
+    ]
+}

@@ -1,0 +1,25 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "certification_sample_objects",
+    "title": "certificationType_sample_objects",
+    "description": "Samples for profile/CertificationType.json",
+    "type": "object",
+    "properties": {
+        "badge_instance": {
+            "$ref": "../../../profile/CertificationType.json#"
+        },
+        "certificate_instance": {
+            "$ref": "../../../profile/CertificationType.json#"
+        },
+        "certification_instance": {
+            "$ref": "../../../profile/CertificationType.json#"
+        },
+        "degree_instance": {
+            "$ref": "../../../profile/CertificationType.json#"
+        },
+        "diploma_instance": {
+            "$ref": "../../../profile/CertificationType.json#"
+        }
+    }
+}

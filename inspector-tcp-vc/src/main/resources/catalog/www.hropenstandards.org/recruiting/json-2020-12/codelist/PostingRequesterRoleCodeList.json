@@ -1,0 +1,11 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "title": "PostingRequesterRoleCodeList",
+    "$id": "PostingRequesterRoleCodeList",
+    "description": "Values that describe the roles of job posting requesters.",
+    "enum": [
+        "Company",
+        "Agency"
+    ]
+}

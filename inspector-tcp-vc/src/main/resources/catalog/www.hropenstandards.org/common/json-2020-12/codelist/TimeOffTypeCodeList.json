@@ -1,0 +1,23 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "TimeOffTypeCodeList",
+    "title": "TimeOffTypeCodeList",
+    "description": "Specifies type of absence from work. Includes compensatory time off (CTO) when used.",
+    "enum": [
+        "Administrative",
+        "Bereavement",
+        "Compensatory",
+        "Consolidated",
+        "Education",
+        "Family",
+        "PublicHoliday",
+        "FloatingHoliday",
+        "InLieuOfNotice",
+        "JuryDuty",
+        "MilitaryDuty",
+        "Sick",
+        "Vacation",
+        "OtherPersonal"
+    ]
+}

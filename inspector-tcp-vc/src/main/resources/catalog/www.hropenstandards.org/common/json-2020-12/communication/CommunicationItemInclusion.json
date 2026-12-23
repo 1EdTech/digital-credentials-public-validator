@@ -1,0 +1,25 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "CommunicationItemInclusion",
+    "title": "CommunicationItemInclusion",
+    "description": "Common properties for communication items.",
+    "type": "object",
+    "properties": {
+        "name": {
+            "description": "Provide description for particular communication item.",
+            "type": "string"
+        },
+        "useCode": {
+            "description": "Code identifying the usage of the contact point e.g. business, private, etc.",
+            "$ref": "../base/CodeType.json#"
+        },
+        "preference": {
+            "description": "Provide priority for given communication item.",
+            "type": "integer"
+        },
+        "availablePeriod": {
+            "$ref": "../base/DateTimePeriodType.json#"
+        }
+    }
+}

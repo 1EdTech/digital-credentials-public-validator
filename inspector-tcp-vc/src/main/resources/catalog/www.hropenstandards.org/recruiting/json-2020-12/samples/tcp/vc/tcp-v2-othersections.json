@@ -1,0 +1,190 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/contexts/VerifiableCredentialTrustedCareerProfileTypes-context.jsonld"
+  ],
+  "id": "http://www.hropen.org/instance/a1b2c3d4-e5f6-7890-abcd-ef1234567802",
+  "type": [
+    "VerifiableCredential",
+    "TrustedCareerProfileCredential"
+  ],
+  "issuer": "https://resume-builder.example",
+  "validFrom": "2025-05-24T19:23:24Z",
+  "validUntil": "2030-05-24T19:23:24Z",
+  "credentialSubject": {
+    "id": "did:example:71202e91-a760-4173-a595-97bdfb514a63",
+    "trustedCareerProfile": {
+      "type": "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/TrustedCareerProfileType.json",
+      "documentId": {
+        "value": "71202e91-a760-4173-a595-97bdfb514a63"
+      },
+      "person": {
+        "name": {
+          "formattedName": "Jan Schneider",
+          "given": "Jan",
+          "family": "Schneider"
+        }
+      },
+      "communication": {
+        "phone": [
+          {
+            "useCode": "private",
+            "preference": 1,
+            "formattedNumber": "+1 555-555-1212",
+            "countryDialingCode": "1",
+            "areaDialingCode": "555",
+            "dialNumber": "5551212"
+          }
+        ],
+        "email": [
+          {
+            "useCode": "private",
+            "address": "jan.schneider@example.com"
+          }
+        ]
+      },
+      "otherSections": [
+        {
+          "sectionType": "Hobbies",
+          "sectionTitle": "Hobbies and Interests",
+          "narratives": [
+            {
+              "name": "Stamps",
+              "texts": [
+                {
+                  "lines": [
+                    "I like postage stamps.",
+                    "I like collecting stamps about mountains and nature."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "sectionType": "Volunteer and Community Work",
+          "details": [
+            {
+              "end": "2024-11-04",
+              "start": "2022-10-01",
+              "current": false,
+              "descriptions": [
+                "Volunteered at the Good Samaritan Soup Kitchen in NYC",
+                "I helped in the kitchen preparing the soup."
+              ]
+            },
+            {
+              "end": "2024-12-25",
+              "start": "2024-11-01",
+              "current": false,
+              "descriptions": [
+                "Wrapped Christmas gifts on behalf of the Salvation Army, raising money for food hampers.",
+                "I wrapped over 500 gifts in the season."
+              ]
+            }
+          ]
+        },
+        {
+          "sectionType": "Projects",
+          "sectionTitle": "Hackathon Projects",
+          "narratives": [
+            {
+              "name": "Austin Agentic Commerce Hackathon",
+              "texts": [
+                {
+                  "lines": [
+                    "The Austin Agentic Commerce Hackathon is a 3-day hybrid hackathon bringing together builders in AI, agentic commerce, x402, Google AP2/A2A, ERC-8004, Web3, DeFi, and payments to ship real-world demos in agentic commerce systems where autonomous agents can act as real buyers and sellers.",
+                    "Hosted by Super Labs in partnership with Google, Coinbase, Virtuals, Edge & Node, and Pairpoint by Vodafone, this hackathon focuses on practical integrations, programmable payments, and production-ready agent payment workflows using x402 and Web3 infrastructure.",
+                    "I built an AI-optimized payment and ordering system for pet food with my team."
+                  ]
+                }
+              ]
+            }
+          ],
+          "verifications": [
+            {
+              "@context": [
+                "https://www.w3.org/ns/credentials/v2",
+                "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+              ],
+              "id": "https://hackathon.superlabs.example/credentials/1872",
+              "type": [
+                "VerifiableCredential",
+                "OpenBadgeCredential"
+              ],
+              "name": "Agentic Commerce Hackathon Project Submission",
+              "issuer": {
+                "id": "https://hackathon.superlabs.example",
+                "type": "Profile",
+                "name": "Austin Agentic Commerce Hackathon"
+              },
+              "validFrom": "2025-01-26T00:00:00Z",
+              "credentialSubject": {
+                "id": "did:example:12345",
+                "type": "AchievementSubject",
+                "achievement": {
+                  "id": "https://hackathon.superlabs.example/achievements/project-submission-2025",
+                  "type": "Achievement",
+                  "achievementType": "Achievement",
+                  "name": "Agentic Commerce Hackathon Project Submission",
+                  "description": "Shipped a working agentic-commerce demo — an AI-optimized payment and ordering system for pet food — over the three days of the 2025 Austin Agentic Commerce Hackathon.",
+                  "criteria": {
+                    "narrative": "Submitted a running demo built on x402 and Web3 payment infrastructure, judged by the hackathon panel against the published agentic-commerce brief."
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "sectionType": "Honors and Awards",
+          "sectionTitle": "Honors and Awards",
+          "details": [
+            {
+              "start": "2025-01-24",
+              "end": "2025-01-26",
+              "current": false,
+              "descriptions": [
+                "Gold Medal, Austin Agentic Commerce Hackathon 2025."
+              ]
+            }
+          ],
+          "verifications": [
+            {
+              "@context": [
+                "https://www.w3.org/ns/credentials/v2",
+                "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+              ],
+              "id": "https://hackathon.superlabs.example/credentials/3528",
+              "type": [
+                "VerifiableCredential",
+                "OpenBadgeCredential"
+              ],
+              "name": "Gold Medal Winner - 2025",
+              "issuer": {
+                "id": "https://hackathon.superlabs.example",
+                "type": "Profile",
+                "name": "Austin Agentic Commerce Hackathon"
+              },
+              "validFrom": "2025-01-26T00:00:00Z",
+              "credentialSubject": {
+                "id": "did:example:12345",
+                "type": "AchievementSubject",
+                "achievement": {
+                  "id": "https://hackathon.superlabs.example/achievements/gold-medal-2025",
+                  "type": "Achievement",
+                  "achievementType": "Award",
+                  "name": "Gold Medal Winner",
+                  "description": "Gold Medal Winner in the Austin Agentic Commerce Hackathon 2025",
+                  "criteria": {
+                    "narrative": "Awarded by the judging panel to the highest-placed team of the 2025 Austin Agentic Commerce Hackathon."
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

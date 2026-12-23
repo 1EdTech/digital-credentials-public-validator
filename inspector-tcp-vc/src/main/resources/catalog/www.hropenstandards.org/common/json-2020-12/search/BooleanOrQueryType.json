@@ -1,0 +1,17 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "BooleanOrQueryType",
+    "title": "BooleanOrQueryType",
+    "description": "Type to implement a 'boolean OR' query.",
+    "type": "object",
+    "properties": {
+        "booleanOr": {
+            "type": "array",
+            "items": {
+                "$ref": "AllQueryType.json#"
+            },
+            "minItems": 2
+        }
+    }
+}

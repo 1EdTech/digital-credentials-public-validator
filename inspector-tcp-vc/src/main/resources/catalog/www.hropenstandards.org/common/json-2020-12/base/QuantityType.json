@@ -1,0 +1,21 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "QuantityType",
+    "title": "QuantityType",
+    "description": "A quantity is a counted number of non-monetary units, possibly including fractions.",
+    "type": "object",
+    "properties": {
+        "value": {
+            "description": "The number of quantity.",
+            "type": "number"
+        },
+        "unitCode": {
+            "description": "The unit of quantity.",
+            "$ref": "../codelist/UnitCodeList.json#"
+        }
+    },
+    "required": [
+        "value"
+    ]
+}

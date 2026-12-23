@@ -1,0 +1,199 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "title": "VerificationItemType",
+    "$id": "VerificationItemType",
+    "description": "One item of a section's verifications[]. It must contain at least one of: verifyingOrganization, reference, or a credential (@context). Each key that is present is validated against its shape: VerifyingOrganizationType, RefSchemeType, an enveloped VC 2.0 credential, or an embedded W3C credential. The shapes are not exclusive; an organization may be given together with a reference.",
+    "type": "object",
+    "anyOf": [
+        {
+            "required": [
+                "verifyingOrganization"
+            ]
+        },
+        {
+            "required": [
+                "reference"
+            ]
+        },
+        {
+            "required": [
+                "@context"
+            ]
+        }
+    ],
+    "allOf": [
+        {
+            "if": {
+                "required": [
+                    "verifyingOrganization"
+                ]
+            },
+            "then": {
+                "$ref": "VerifyingOrganizationType.json#"
+            }
+        },
+        {
+            "if": {
+                "required": [
+                    "reference"
+                ]
+            },
+            "then": {
+                "$ref": "RefSchemeType.json#"
+            }
+        },
+        {
+            "if": {
+                "required": [
+                    "type"
+                ],
+                "properties": {
+                    "type": {
+                        "const": "EnvelopedVerifiableCredential"
+                    }
+                }
+            },
+            "then": {
+                "$ref": "#/$defs/envelopedCredential"
+            }
+        },
+        {
+            "if": {
+                "allOf": [
+                    {
+                        "required": [
+                            "@context"
+                        ]
+                    },
+                    {
+                        "not": {
+                            "required": [
+                                "type"
+                            ],
+                            "properties": {
+                                "type": {
+                                    "const": "EnvelopedVerifiableCredential"
+                                }
+                            }
+                        }
+                    }
+                ]
+            },
+            "then": {
+                "$ref": "#/$defs/embeddedCredential"
+            }
+        }
+    ],
+    "$defs": {
+        "envelopedCredential": {
+            "title": "Enveloped Verifiable Credential (VC 2.0)",
+            "description": "A secured credential carried in a data: URI, per VC 2.0 section 4.13.",
+            "type": "object",
+            "required": [
+                "@context",
+                "id",
+                "type"
+            ],
+            "properties": {
+                "@context": {
+                    "description": "A string or an array whose first entry is the VC 2.0 base context. The string form is the one VC 2.0 section 4.13 uses for EnvelopedVerifiableCredential.",
+                    "oneOf": [
+                        {
+                            "const": "https://www.w3.org/ns/credentials/v2"
+                        },
+                        {
+                            "type": "array",
+                            "minItems": 1,
+                            "prefixItems": [
+                                {
+                                    "const": "https://www.w3.org/ns/credentials/v2"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                "id": {
+                    "type": "string",
+                    "pattern": "^data:application/vc\\+(jwt|sd-jwt|cose)[;,]"
+                },
+                "type": {
+                    "const": "EnvelopedVerifiableCredential"
+                }
+            },
+            "additionalProperties": false
+        },
+        "embeddedCredential": {
+            "title": "Embedded W3C Verifiable Credential (any type)",
+            "description": "A bare JSON-LD VC of any type. Open Badges 3.0 is strongly preferred, but 'is an Open Badge' is a matter of @context/type values, not a schema branch. proof is optional: an unsecured VC is still a well-formed VC, and the displayer interprets it.",
+            "type": "object",
+            "required": [
+                "@context",
+                "type",
+                "issuer",
+                "credentialSubject"
+            ],
+            "properties": {
+                "@context": {
+                    "description": "Ordered set whose first entry is the VC base context (VC 1.1 s4.1 / VC 2.0 s4.3). An array is required, because VC 1.1 and VC 2.0 both define @context on a credential as an ordered set.",
+                    "type": "array",
+                    "minItems": 1,
+                    "prefixItems": [
+                        {
+                            "enum": [
+                                "https://www.w3.org/2018/credentials/v1",
+                                "https://www.w3.org/ns/credentials/v2"
+                            ]
+                        }
+                    ]
+                },
+                "type": {
+                    "oneOf": [
+                        {
+                            "const": "VerifiableCredential"
+                        },
+                        {
+                            "type": "array",
+                            "minItems": 1,
+                            "contains": {
+                                "const": "VerifiableCredential"
+                            }
+                        }
+                    ]
+                },
+                "issuer": {
+                    "oneOf": [
+                        {
+                            "type": "string",
+                            "format": "uri"
+                        },
+                        {
+                            "type": "object",
+                            "required": [
+                                "id"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "format": "uri"
+                                }
+                            }
+                        }
+                    ]
+                },
+                "credentialSubject": {
+                    "type": [
+                        "object",
+                        "array"
+                    ]
+                },
+                "proof": {
+                    "type": [
+                        "object",
+                        "array"
+                    ]
+                }
+            }
+        }
+    }
+}

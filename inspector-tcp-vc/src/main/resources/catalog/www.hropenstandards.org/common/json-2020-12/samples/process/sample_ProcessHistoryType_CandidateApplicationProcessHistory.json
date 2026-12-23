@@ -1,0 +1,13 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "sample_ProcessHistoryType_CandidateApplicationProcessHistory",
+    "title": "sample_ProcessHistoryType_CandidateApplicationProcessHistory",
+    "description": "A sample schema to demonstrate data type usage.",
+    "type": "object",
+    "properties": {
+        "applicationProcessHistory": {
+            "$ref": "../../../json/process/ProcessHistoryType.json#"
+        }
+    }
+}

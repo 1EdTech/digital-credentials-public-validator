@@ -1,0 +1,269 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/contexts/VerifiableCredentialTrustedCareerProfileTypes-context.jsonld"
+  ],
+  "id": "urn:uuid:3f1c8d20-6b45-4a92-9c31-7e0d2a5b84f1",
+  "type": [
+    "VerifiableCredential",
+    "TrustedCareerProfileCredential"
+  ],
+  "issuer": "did:key:z6Mkj7PkUcBc25DFme3xusZbAzawL4YmowEXVXcUeKeZN1tb",
+  "validFrom": "2026-03-02T14:05:00Z",
+  "validUntil": "2031-03-02T14:05:00Z",
+  "credentialSubject": {
+    "id": "did:example:c9f4a27e-51b0-4d68-bb2a-0f7e93c1d845",
+    "trustedCareerProfile": {
+      "type": "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/TrustedCareerProfileType.json",
+      "documentId": {
+        "value": "urn:uuid:5a7b0c13-9d84-4e27-a1f6-3c08b52de914",
+        "schemeId": "ResumeBuilderExample"
+      },
+      "person": {
+        "name": {
+          "formattedName": "Priya Raman",
+          "given": "Priya",
+          "family": "Raman"
+        },
+        "primaryLanguage": "en-US",
+        "residenceCountry": [
+          "US"
+        ]
+      },
+      "communication": {
+        "address": [
+          {
+            "useCode": "ResidenceAddress",
+            "line": "480 Larimer Street",
+            "city": "Denver",
+            "postalCode": "80202",
+            "countryCode": "US",
+            "countrySubDivisions": [
+              {
+                "type": "state",
+                "value": "Colorado"
+              }
+            ]
+          }
+        ],
+        "email": [
+          {
+            "useCode": "private",
+            "preference": 1,
+            "address": "priya.raman@mailbox.example"
+          }
+        ],
+        "phone": [
+          {
+            "useCode": "private",
+            "preference": 1,
+            "formattedNumber": "+1 303-555-0142",
+            "countryDialingCode": "1",
+            "areaDialingCode": "303",
+            "dialNumber": "5550142"
+          }
+        ],
+        "web": [
+          {
+            "name": "Portfolio",
+            "useCode": "business",
+            "url": "https://priya-raman.example/work"
+          }
+        ]
+      },
+      "narratives": [
+        {
+          "name": "aspiration",
+          "texts": [
+            {
+              "lines": [
+                "Marketing lead with eleven years running demand-generation programmes for mid-market software companies.",
+                "Looking for a role where brand strategy and measurable pipeline sit with the same team."
+              ]
+            }
+          ]
+        }
+      ],
+      "job": {
+        "positionOpening": {
+          "positionProfiles": [
+            {
+              "positionUri": "https://acmecorp.example/jobs/J12345",
+              "positionTitle": "Senior Marketing Manager",
+              "positionId": {
+                "value": "J12345",
+                "schemeId": "AcmeCorpAts"
+              },
+              "positionOrganizations": [
+                {
+                  "name": "ACME Corp."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "skills": [
+        {
+          "name": "Demand Generation",
+          "yearsOfExperience": 9,
+          "lastUsedDate": "2026-02-27",
+          "comments": [
+            "Owned the full funnel from paid acquisition through to sales-accepted opportunity."
+          ]
+        },
+        {
+          "name": "Marketing Analytics",
+          "yearsOfExperience": 7,
+          "keywords": [
+            {
+              "name": "tooling",
+              "value": "SQL"
+            }
+          ],
+          "interestLevel": {
+            "scoresText": [
+              {
+                "value": "85",
+                "minimum": "0",
+                "maximum": "100"
+              }
+            ]
+          }
+        }
+      ],
+      "educationAndLearnings": [
+        {
+          "start": "2011",
+          "end": "2015",
+          "institution": {
+            "tradeName": "Cascade State University"
+          },
+          "educationDegrees": [
+            {
+              "name": "Bachelor of Science, Marketing",
+              "iscedEducationLevelCode": "6",
+              "degreeGrantedStatus": "Granted",
+              "date": "2015-05",
+              "specializations": [
+                {
+                  "name": "Marketing",
+                  "type": "major"
+                }
+              ]
+            }
+          ],
+          "verifications": [
+            {
+              "@context": [
+                "https://www.w3.org/ns/credentials/v2",
+                "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+              ],
+              "id": "https://registrar.cascadestate.example/credentials/88213",
+              "type": [
+                "VerifiableCredential",
+                "OpenBadgeCredential"
+              ],
+              "name": "Bachelor of Science in Marketing",
+              "issuer": {
+                "id": "https://registrar.cascadestate.example",
+                "type": "Profile",
+                "name": "Cascade State University"
+              },
+              "validFrom": "2015-05-16T00:00:00Z",
+              "credentialSchema": {
+                "id": "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/tcp/VerificationItemType.json",
+                "type": "JsonSchema"
+              },
+              "credentialSubject": {
+                "id": "did:example:c9f4a27e-51b0-4d68-bb2a-0f7e93c1d845",
+                "type": "AchievementSubject",
+                "achievement": {
+                  "id": "https://registrar.cascadestate.example/achievements/bs-marketing",
+                  "type": "Achievement",
+                  "achievementType": "BachelorDegree",
+                  "name": "Bachelor of Science, Marketing",
+                  "description": "Four-year undergraduate degree in marketing, with coursework in consumer behaviour, market research and applied statistics.",
+                  "criteria": {
+                    "narrative": "Completion of 120 semester credit hours including the marketing major core and a capstone market-research project."
+                  },
+                  "fieldOfStudy": "Marketing"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "employmentHistories": [
+        {
+          "organization": {
+            "tradeName": "Northwind Analytics",
+            "domainName": "dns:www.northwind-analytics.example"
+          },
+          "positionHistories": [
+            {
+              "title": "Marketing Manager",
+              "start": "2019-04-01",
+              "end": "2026-01-30",
+              "current": false,
+              "resourceRelationshipCode": "Employee",
+              "location": {
+                "city": "Denver",
+                "countryCode": "US"
+              },
+              "descriptions": [
+                "Built and ran the demand-generation function from two people to nine."
+              ]
+            }
+          ],
+          "verifications": [
+            {
+              "verifyingOrganization": {
+                "tradeName": "Northwind Analytics",
+                "contacts": [
+                  {
+                    "roleCode": "HR",
+                    "name": {
+                      "formattedName": "Toni Alvarez"
+                    },
+                    "communication": {
+                      "email": [
+                        {
+                          "address": "verifications@northwind-analytics.example"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "certifications": [
+        {
+          "name": "Digital Marketing Analytics Professional",
+          "status": "Active",
+          "firstIssued": "2023-09-12",
+          "issuingAuthority": {
+            "tradeName": "Institute of Marketing Practice"
+          },
+          "verifications": [
+            {
+              "reference": "urn:imp:dmap:2023:41882",
+              "scheme": "https://certifications.marketing-practice.example/verify"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "created": "2026-09-17T00:00:00Z",
+    "verificationMethod": "did:key:z6Mkj7PkUcBc25DFme3xusZbAzawL4YmowEXVXcUeKeZN1tb#z6Mkj7PkUcBc25DFme3xusZbAzawL4YmowEXVXcUeKeZN1tb",
+    "cryptosuite": "eddsa-rdfc-2022",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "zBf4V7G8ZYhwi6ExYX8cT4J1xsSZ7ucLXXkEGzrYmLh5vh8fwHBuad9XBK8wZVTLRN9efyANFuEWwBnfkZtp6J3H"
+  }
+}

@@ -1,0 +1,16 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "NameType",
+    "title": "NameType",
+    "description": "A name is a word or phrase that constitutes the distinctive designation of a person, place, thing or concept.",
+    "type": "object",
+    "properties": {
+        "value": {
+            "type": "string"
+        },
+        "languageCode": {
+            "$ref": "../codelist/LanguageCodeList.json#"
+        }
+    }
+}

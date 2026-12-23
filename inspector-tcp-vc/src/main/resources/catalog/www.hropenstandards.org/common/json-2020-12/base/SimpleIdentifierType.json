@@ -1,0 +1,9 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "SimpleIdentifierType",
+    "title": "SimpleIdentifierType",
+    "description": "Simple (string) identifier to be used when metadata describing the scheme and scheme agency are not needed.",
+    "type": "string",
+    "pattern": "^[a-zA-Z0-9.$-_/]+$"
+}

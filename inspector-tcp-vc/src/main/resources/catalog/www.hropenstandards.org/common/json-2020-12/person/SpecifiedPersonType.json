@@ -1,0 +1,18 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "SpecifiedPersonType",
+    "title": "SpecifiedPersonType",
+    "description": "Contains information to identify a person associated with the interaction or entity.",
+    "allOf": [
+        {
+            "$ref": "PersonReferenceType.json#"
+        }
+    ],
+    "type": "object",
+    "properties": {
+        "roleCode": {
+            "$ref": "../base/CodeType.json#"
+        }
+    }
+}

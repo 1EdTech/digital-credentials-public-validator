@@ -9,6 +9,11 @@
 			"id": "clr",
 			"name": "Comprehensive Learner Record",
 			"desc": "Verifiers for the Comprehensive Learner Record specification"
+		},
+		{
+			"id": "tcp",
+			"name": "Trusted Career Profile",
+			"desc": "Verifiers for the HR Open Standards Trusted Career Profile specification"
 		}
 	],
 	"validators" : [
@@ -110,6 +115,31 @@
 				"name": "JWT",
 				"mimeType": "application/octet-stream"
 			}]
+		},
+		{
+			"id": "TCPInspector",
+			"name": "Trusted Career Profile 4.6 Verifier",
+			"pkg": "org.oneedtech.inspect.tcp.vc",
+			"desc": "Verifies HR Open Standards Trusted Career Profile credentials (version 4.6RC-build-2026-10-07)",
+			"instr": "This validator supports Trusted Career Profile credentials, as defined in HR Open Standards 4.6RC-build-2026-10-07. Credentials are verified against the Trusted Career Profile JSON schema, and Open Badges 3.0 and CLR 2.0 credentials embedded in verifications are verified with their own validators.",
+			"spec": "spec-pid-todo",
+			"group": "tcp",
+			"status": "BETA",
+			"initParams": {
+				"DID_RESOLUTION_SERVICE_URL": "https://dev.uniresolver.io/1.0/identifiers/",
+				"VNF_CONFIG": {
+					"VNF_RPC_URL": "https://qamember.velocitycareerlabs.io",
+					"VNF_PRIVATE_KEY": "c12f4224097989fbee5eabe112f444c6f7e391003c85c11dc8ddfa20814982b0",
+                    "VNF_CONTACT_ADDRESS": "0x6a1d5677cBc9C6683ab420025889580d56A2efCd",
+                    "VNF_BURNER_DID": "did:web:qaregistrar.velocitynetwork.foundation:d:www.velocitycareerlabs.com-7e63644e",
+					"VNF_RPC_OAUTH_ENDPOINT": "https://vnf-dev.us.auth0.com/oauth/token",
+					"VNF_RPC_OAUTH_CLIENT_ID": "rtwWsJOZWQ0WlOjTix6UGV5Lva6X77zF",
+					"VNF_RPC_OAUTH_CLIENT_SECRET": "COvAsQLFrtBJFVbc7l7_TMzhPPKwPtZ5y8pAIFBOjn-6E7SXkLaVJ8N6x3wurF9Q"
+				}
+			},
+			"supportsCertification": false,
+			"submissionTypes": ["upload","uri"],
+			"uriResourceTypes": ["JSON", "JSON_LD", "VC_JSON_LD"]
 		}
 	]
 

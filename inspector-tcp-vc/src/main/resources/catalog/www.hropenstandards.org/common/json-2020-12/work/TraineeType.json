@@ -1,0 +1,22 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "TraineeType",
+    "title": "TraineeType",
+    "description": "Trainee is a worker in a training relationship, for example Apprenticeship, with an organization. The training relationship is in the context of a work relationship, the relationship between a worker and Employer or Contractee Organization for whom the worker works.",
+    "type": "object",
+    "properties": {
+        "id": {
+            "description": "Provides a unique identifier to a specific worker (an employer specific identifier).",
+            "$ref": "../base/IdentifierType.json#"
+        },
+        "traineeTypeCode": {
+            "description": "The relationship of the worker trainee to the organization. Options are Intern, Extern, Apprentice.",
+            "$ref": "../codelist/TraineeTypeCodeList.json#"
+        },
+        "trainingRelationship": {
+            "description": "The relationship of the worker trainee with the Employer or Contractee Organization",
+            "$ref": "TrainingRelationshipType.json#"
+        }
+    }
+}

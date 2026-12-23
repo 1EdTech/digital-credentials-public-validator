@@ -1,0 +1,21 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "WorkerAssignmentSourceCodeList",
+    "title": "WorkerAssignmentSourceCodeList",
+    "description": "Values that classify the various worker assignment source codes.",
+    "enum": [
+        "Domestic",
+        "Inpatriate",
+        "Expatriate",
+        "LocalNational",
+        "ThirdCountryNational"
+    ],
+    "enumNames": [
+        "Domestic",
+        "Inpatriate",
+        "Expatriate",
+        "Local National",
+        "Third-Country National"
+    ]
+}

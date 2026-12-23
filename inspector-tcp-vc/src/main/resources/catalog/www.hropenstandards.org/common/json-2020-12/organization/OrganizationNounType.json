@@ -1,0 +1,16 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "OrganizationNounType",
+    "title": "OrganizationNounType",
+    "description": "Information to identify and reference a specific legal organization.",
+    "type": "object",
+    "allOf": [
+        {
+            "$ref": "OrganizationType.json#"
+        },
+        {
+            "$ref": "../base/NounType.json#"
+        }
+    ]
+}

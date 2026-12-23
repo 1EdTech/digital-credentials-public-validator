@@ -1,0 +1,24 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "LegalOrganizationTypeCodeList",
+    "title": "LegalOrganizationTypeCodeList",
+    "description": "Legal organization type codelist.",
+    "enum": [
+        "FederalGovernmentAgency",
+        "StateGovernmentAgency",
+        "TerritorialGovernmentAgency",
+        "LocalGovernmentAgency",
+        "NonGovernmentAgency",
+        "GeneralPartnership",
+        "LimitedLiabilityPartnership",
+        "LimitedPartnership",
+        "BCorporation",
+        "BenefitCorporation",
+        "CCorporation",
+        "CloseCorporation",
+        "SCorporation",
+        "LimitedLiabilityCompany",
+        "Cooperative"
+    ]
+}

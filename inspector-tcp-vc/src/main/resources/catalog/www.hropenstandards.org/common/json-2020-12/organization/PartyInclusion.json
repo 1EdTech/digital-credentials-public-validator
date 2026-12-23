@@ -1,0 +1,28 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "PartyInclusion",
+    "title": "PartyInclusion",
+    "description": "Supplier/Customer/Requester/etc. information for an entity.",
+    "type": "object",
+    "properties": {
+        "party": {
+            "type": "object",
+            "properties": {
+                "supplier": {
+                    "$ref": "PartyType.json#"
+                },
+                "customer": {
+                    "$ref": "PartyType.json#"
+                },
+                "requester": {
+                    "$ref": "PartyType.json#"
+                }
+            },
+            "minProperties": 1,
+            "additionalProperties": {
+                "$ref": "PartyType.json#"
+            }
+        }
+    }
+}

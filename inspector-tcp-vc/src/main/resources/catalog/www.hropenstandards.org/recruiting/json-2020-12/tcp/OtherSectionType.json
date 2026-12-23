@@ -1,0 +1,35 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "title": "OtherSectionType",
+    "$id": "OtherSectionType",
+    "description": "A section that is on a person's resume or profile. Each section must have a type. Section can have a descriptive title given by the person. OtherSection can contain narratives, verifiable credentials, and/or other base history information.",
+    "type": "object",
+    "properties": {
+        "sectionType": {
+            "$ref": "../codelist/SectionTypeCodeList.json#",
+            "description": "The type of the section."
+        },
+        "sectionTitle": {
+            "description": "The descriptive title of the section.",
+            "type": "string"
+        },
+        "narratives": {
+            "description": "Any free form text elements to explain or describe the overall section.",
+            "type": "array",
+            "items": {
+                "$ref": "NarrativeType.json#"
+            }
+        },
+        "details": {
+            "description": "Any record-based details on the section.",
+            "type": "array",
+            "items": {
+                "$ref": "../../../common/json-2020-12/profile/BaseHistoryType.json#"
+            }
+        }
+    },
+    "required": [
+        "sectionType"
+    ]
+}

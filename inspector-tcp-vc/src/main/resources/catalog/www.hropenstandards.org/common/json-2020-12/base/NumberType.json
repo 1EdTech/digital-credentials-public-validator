@@ -1,0 +1,8 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "NumberType",
+    "title": "NumberType",
+    "description": "A mathematical number that is assigned or is determined by calculation.",
+    "type": "number"
+}
