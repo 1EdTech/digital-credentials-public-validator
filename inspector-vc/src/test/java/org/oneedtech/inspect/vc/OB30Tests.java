@@ -575,6 +575,10 @@ public class OB30Tests {
 			Report report = validator.run(Samples.OB30.JSON.SIMPLE_BBS_2023_JSON.asFileResource());
 			if(verbose) PrintHelper.print(report, true);
 			assertValid(report);
+		});
+	}
+
+	@Test
 	void testDerivedCredentialWithPoisonedSubjectStopsAtWorkLimit() {
 		assertDoesNotThrow(()->{
 			ObjectNode credential = derivedCredential();
@@ -614,6 +618,9 @@ public class OB30Tests {
 			assertInvalid(report);
 			assertHasProbeID(report, EmbeddedProofProbe.ID, true);
 		});
+	}
+
+	@Test
 	void testDerivedCredentialWithPoisonedProofStopsAtWorkLimit() {
 		assertDoesNotThrow(()->{
 			ObjectNode credential = derivedCredential();
