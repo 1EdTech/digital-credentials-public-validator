@@ -1,0 +1,21 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "title": "NameValueType",
+    "$id": "NameValueType",
+    "description": "Classic Name-Value. Can be used as a keyword where only the name is present.",
+    "type": "object",
+    "properties": {
+        "name": {
+            "description": "The name.",
+            "type": "string"
+        },
+        "value": {
+            "description": "The value.",
+            "type": "string"
+        }
+    },
+    "required": [
+        "name"
+    ]
+}

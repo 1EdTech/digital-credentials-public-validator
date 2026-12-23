@@ -1,0 +1,13 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "LocalizationInclusion",
+    "title": "LocalizationInclusion",
+    "description": "Can be used for any entity to specify localization language code.",
+    "type": "object",
+    "properties": {
+        "language": {
+            "$ref": "../codelist/LanguageCodeList.json#"
+        }
+    }
+}

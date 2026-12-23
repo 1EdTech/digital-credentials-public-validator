@@ -1,0 +1,13 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "BooleanNotQueryType",
+    "title": "BooleanNotQueryType",
+    "description": "Type to implement a 'boolean NOT' query.",
+    "type": "object",
+    "properties": {
+        "booleanNot": {
+            "$ref": "AllQueryType.json#"
+        }
+    }
+}

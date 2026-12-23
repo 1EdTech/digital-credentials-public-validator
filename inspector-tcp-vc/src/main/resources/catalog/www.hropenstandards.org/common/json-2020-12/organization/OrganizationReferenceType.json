@@ -1,0 +1,56 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "OrganizationReferenceType",
+    "title": "OrganizationReferenceType",
+    "description": "Basic information to reference a specific legal organization.",
+    "$defs": {
+        "ResponsibilityCodeList": {
+            "title": "ResponsibilityCodeList",
+            "description": "DEPRECATED - Use LegalOrganizationUnitTypeCodeList",
+            "enum": [
+                "Unit",
+                "Department",
+                "Division",
+                "Parent",
+                "Group",
+                "Plant",
+                "Subsidiary",
+                "Joint Venture",
+                "Branch",
+                "Holding Affiliate"
+            ]
+        }
+    },
+    "allOf": [
+        {
+            "$ref": "../base/EntityType.json#"
+        }
+    ],
+    "type": "object",
+    "properties": {
+        "typeCode": {
+            "description": "The type of legal organization.",
+            "$ref": "../codelist/LegalOrganizationTypeCodeList.json#"
+        },
+        "organizationUnitTypeCode": {
+            "description": "The type of legal organization unit.",
+            "$ref": "../codelist/LegalOrganizationUnitTypeCodeList.json#"
+        },
+        "responsibilityCode": {
+            "description": "DEPRECATED - Use organizationUnitTypeCode",
+            "$ref": "#/$defs/ResponsibilityCodeList"
+        },
+        "addresses": {
+            "description": "The physical or postal addresses of the organization.",
+            "type": "array",
+            "items": {
+                "$ref": "../communication/AddressType.json#"
+            }
+        },
+        "communication": {
+            "description": "The methods of communication by which the organization can be contacted.",
+            "$ref": "../communication/CommunicationType.json#"
+        }
+    }
+}

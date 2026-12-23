@@ -1,0 +1,25 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "SearchOrderType",
+    "title": "SearchOrderType",
+    "description": "Specifying order information of search results.",
+    "type": "object",
+    "properties": {
+        "criterion": {
+            "$ref": "OrderCriterionType.json#"
+        },
+        "direction": {
+            "enum": [
+                "Asc",
+                "Desc"
+            ]
+        },
+        "sequence": {
+            "type": "integer"
+        }
+    },
+    "required": [
+        "criterion"
+    ]
+}

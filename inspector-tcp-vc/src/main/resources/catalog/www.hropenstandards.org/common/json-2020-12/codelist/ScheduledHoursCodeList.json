@@ -1,0 +1,33 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "ScheduledHoursCodeList",
+    "title": "ScheduledHoursCodeList",
+    "description": "Values that classify the various scheduled hours types.",
+    "enum": [
+        "Week",
+        "TwoWeeks",
+        "FourWeeks",
+        "HalfMonth",
+        "Month",
+        "TwoMonths",
+        "Quarter",
+        "SeasonalTerm",
+        "HalfYear",
+        "Year",
+        "Shift"
+    ],
+    "enumNames": [
+        "Week",
+        "Two Weeks",
+        "Four Weeks",
+        "Half Month",
+        "Month",
+        "Two Months",
+        "Quarter",
+        "Seasonal Term",
+        "Half Year",
+        "Year",
+        "Shift"
+    ]
+}

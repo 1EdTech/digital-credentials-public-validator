@@ -1,0 +1,24 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "PeriodType",
+    "title": "PeriodType",
+    "description": "Single date/timespan/month/year or period between two dates/months/years.",
+    "anyOf": [
+        {
+            "$ref": "FormattedDateTimeType.json#"
+        },
+        {
+            "$ref": "DateTimePeriodType.json#"
+        },
+        {
+            "$ref": "DatePeriodType.json#"
+        },
+        {
+            "$ref": "YearMonthPeriodType.json#"
+        },
+        {
+            "$ref": "YearPeriodType.json#"
+        }
+    ]
+}

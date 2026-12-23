@@ -1,0 +1,25 @@
+{
+    "$schema": "http://json-schema.org/draft-04/schema#",
+    "version": "4.6",
+    "title": "SectionTypeCodeList",
+    "description": "Values that describe other sections on a Trusted Career Profile.  NARRATIVES vs OBJECTIVES, SUMMARY? OTHER SECTIONS COVERED IN EXISTING LER-RS - Skills and Abilities, Education, Employment, Licenses",
+    "type": "string",
+    "enum": [
+        "Activities",
+        "Experience",
+        "Hobbies",
+        "Honors and Awards",
+        "Languages",
+        "Leadership Experience",
+        "Military Service",
+        "Professional Affiliations",
+        "Patents",
+        "Projects",
+        "Publications",
+        "Recommendations",
+        "References",
+        "Security Credentials",
+        "Volunteer and Community Work",
+        "Other"
+    ]
+}

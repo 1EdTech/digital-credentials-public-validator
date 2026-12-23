@@ -11,7 +11,7 @@ import org.oneedtech.inspect.vc.VerifiableCredential;
 
 public class TCPCredential extends VerifiableCredential {
   private static final Map<CredentialEnum, SchemaKey> schemas =
-      Map.of(TcpVc, TCPCatalog.TCP_VC_JSON);
+      Map.of(TcpVc, TCPCatalog.TCP_VC_V2_JSON);
 
   protected TCPCredential(
       Resource resource,

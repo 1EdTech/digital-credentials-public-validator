@@ -1,0 +1,11 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "ResultStatusCodeList",
+    "title": "ResultStatusCodeList",
+    "description": "Result status values code list.",
+    "enum": [
+        "Succeeded",
+        "Failed"
+    ]
+}

@@ -1,0 +1,17 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "GenderCodeList",
+    "title": "GenderCodeList",
+    "description": "Gender code list.",
+    "enum": [
+        "Male",
+        "Female",
+        "X"
+    ],
+    "enumNames": [
+        "The gender is male.",
+        "The gender is female.",
+        "The person does not identify explicity with male or female."
+    ]
+}

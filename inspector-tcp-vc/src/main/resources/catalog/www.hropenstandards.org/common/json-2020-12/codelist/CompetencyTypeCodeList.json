@@ -1,0 +1,14 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "CompetencyTypeCodeList",
+    "title": "WeekdayCodeList",
+    "description": "Values that classify the various days of week.",
+    "enum": [
+        "Knowledge",
+        "Skill",
+        "Ability",
+        "Attitude",
+        "Behavior"
+    ]
+}

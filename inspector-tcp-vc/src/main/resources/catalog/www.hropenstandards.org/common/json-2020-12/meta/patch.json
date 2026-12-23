@@ -1,0 +1,90 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "JSONPatchType",
+    "title": "JSONPatchType",
+    "description": "A JSON Schema describing a JSON Patch",
+    "type": "object",
+    "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "source": {
+            "description": "Source schema to be modified",
+            "type": "string",
+            "format": "uri"
+        },
+        "patch": {
+            "description": "List of patch operations to perform",
+            "type": "array",
+            "items": { "$ref": "#/$defs/operation" }
+        }
+    },
+    "required": [
+        "schema",
+        "patch"
+    ],
+    "$defs": {
+        "operation": {
+            "type": "object",
+            "properties": {
+                "path": { "$ref": "#/$defs/jsonPointer" }
+            },
+            "oneOf": [
+                {
+                    "type": "object",
+                    "properties": {
+                        "op": {
+                            "description": "The operation to perform.",
+                            "type": "string",
+                            "enum": [
+                                "add",
+                                "replace",
+                                "test"
+                            ]
+                        },
+                        "value": {
+                            "description": "The value to add, replace or test."
+                        }
+                    },
+                    "required": [ "value" ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "op": {
+                            "description": "The operation to perform.",
+                            "type": "string",
+                            "enum": [
+                                "remove"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "op": {
+                            "description": "The operation to perform.",
+                            "type": "string",
+                            "enum": [
+                                "move",
+                                "copy"
+                            ]
+                        },
+                        "from": { "$ref": "#/$defs/jsonPointer" }
+                    },
+                    "required": [ "from" ]
+                }
+            ],
+            "required": [
+                "op",
+                "path"
+            ]
+        },
+        "jsonPointer": {
+            "description": "A JSON Pointer path.",
+            "type": "string",
+            "pattern": "^(/[^/~]*(~[01][^/~]*)*)*$"
+        }
+    }
+}

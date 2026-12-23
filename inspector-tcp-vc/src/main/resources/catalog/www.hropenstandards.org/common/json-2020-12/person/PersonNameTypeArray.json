@@ -1,0 +1,23 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "PersonNameTypeArray",
+    "title": "PersonNameTypeArray",
+    "type": "array",
+    "items": {
+        "type": "object",
+        "allOf": [
+            {
+                "$ref": "PersonNameType.json#"
+            }
+        ],
+        "properties": {
+            "nameType": {
+                "type": "string"
+            }
+        },
+        "required": [
+            "nameType"
+        ]
+    }
+}

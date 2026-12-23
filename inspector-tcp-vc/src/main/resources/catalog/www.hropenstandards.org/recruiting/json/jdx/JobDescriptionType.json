@@ -293,7 +293,7 @@
       "description" : "Description of any exposure to risks associated with the job including exposure to extreme noise or temperature, dust/particle matter, radiation, chemicals, airborne communicable diseases and bloodborne pathogens.",
       "type" : "array",
       "items" : {
-        "$ref" : "./AnnotatedDefinedTermType.json#"
+        "$ref" : "AnnotatedDefinedTermType.json#"
       }
     },
     "securityClearanceRequirements" : {
@@ -307,7 +307,7 @@
       "description" : "",
       "type" : "array",
       "items" : {
-        "$ref" : "./AnnotatedDefinedTermType.json#"
+        "$ref" : "AnnotatedDefinedTermType.json#"
       }
     },
     "skills" : {

@@ -1,0 +1,22 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "LocationType",
+    "title": "LocationType",
+    "description": "Identified address type.",
+    "allOf": [
+        {
+            "$ref": "AddressType.json#"
+        }
+    ],
+    "type": "object",
+    "properties": {
+        "id": {
+            "$ref": "../base/IdentifierType.json#"
+        },
+        "name": {
+            "description": "Name of the location.",
+            "type": "string"
+        }
+    }
+}

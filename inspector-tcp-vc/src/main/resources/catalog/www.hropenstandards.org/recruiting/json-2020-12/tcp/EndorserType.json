@@ -1,0 +1,38 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "title": "EndorserType",
+    "$id": "EndorserType",
+    "description": "An Endorser, which can be an individual and/or an organization, as defined in https://github.com/WebOfTrustInfo/rwot11-the-hague/blob/master/advance-readings/endorsements.md",
+    "type": "object",
+    "properties": {
+        "person": {
+            "description": "The person who is making an endorsement.",
+            "$ref": "ResumePersonBaseType.json#"
+        },
+        "organization": {
+            "description": "The organization that is making an endorsement.",
+            "$ref": "../../../common/json-2020-12/organization/OrganizationType.json#"
+        },
+        "comments": {
+            "description": "Comments related to the endorsement being made by the endorser.",
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        }
+    },
+    "additionalProperties": false,
+    "oneOf": [
+        {
+            "required": [
+                "person"
+            ]
+        },
+        {
+            "required": [
+                "organization"
+            ]
+        }
+    ]
+}

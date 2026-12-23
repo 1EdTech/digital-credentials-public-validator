@@ -1,0 +1,22 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "AddressComponentType",
+    "title": "AddressComponentType",
+    "description": "Holds address extension components.",
+    "type": "object",
+    "properties": {
+        "type": {
+            "description": "Specify purpose of this extension (province, secondary line, house number, etc).",
+            "type": "string"
+        },
+        "value": {
+            "description": "Actual component value.",
+            "type": "string"
+        }
+    },
+    "required": [
+        "type",
+        "value"
+    ]
+}

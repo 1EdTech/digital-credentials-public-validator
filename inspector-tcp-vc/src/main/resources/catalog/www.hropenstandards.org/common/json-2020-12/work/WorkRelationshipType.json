@@ -1,0 +1,41 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "WorkRelationshipType",
+    "title": "WorkRelationshipType",
+    "description": "The relationship of the worker with the Employer or Contractee Organization.",
+    "type": "object",
+    "properties": {
+        "id": {
+            "description": "Provides a unique identifier to a specific work relationship.",
+            "$ref": "../base/IdentifierType.json#"
+        },
+        "typeCode": {
+            "description": "The type of work relationship between the Employer or Contractee Organization and the worker. Options are Employment, Contract, Volunteering.",
+            "$ref": "../codelist/WorkRelationshipTypeCodeList.json#"
+        },
+        "organizationId": {
+            "description": "Provides a unique identifier to the Employer or Contractee Organization.",
+            "type": "object",
+            "$ref": "../base/IdentifierType.json#"
+        },
+        "status": {
+            "description": "Status of the relationship between the Employer or Contractee Organization and the Worker.",
+            "$ref": "WorkRelationshipStatusType.json#"
+        },
+        "workAgreements": {
+            "description": "The work agreements for a work relationship.",
+            "type": "array",
+            "items": {
+                "$ref": "WorkAgreementType.json#"
+            }
+        },
+        "workAssignments": {
+            "description": "The assignments for the worker. An assignment may override the position and/or job information.",
+            "type": "array",
+            "items": {
+                "$ref": "WorkAssignmentType.json#"
+            }
+        }
+    }
+}

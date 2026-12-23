@@ -1,0 +1,13 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "title": "RecruitingDocumentStatusCodeList",
+    "$id": "RecruitingDocumentStatusCodeList",
+    "description": "Values that describe the disposition of a position opening document.",
+    "enum": [
+        "Active",
+        "Closed",
+        "Incomplete",
+        "OnHold"
+    ]
+}

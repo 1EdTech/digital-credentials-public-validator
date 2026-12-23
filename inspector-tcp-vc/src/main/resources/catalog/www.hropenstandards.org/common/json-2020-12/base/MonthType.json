@@ -1,0 +1,10 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "MonthType",
+    "title": "MonthType",
+    "description": "A single month, in the format MM from 01-12",
+    "type": "string",
+    "hropenFormat": "month",
+    "pattern": "^(1[012]|0?[1-9])$"
+}

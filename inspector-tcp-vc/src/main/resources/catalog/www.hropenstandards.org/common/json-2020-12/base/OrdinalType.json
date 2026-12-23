@@ -1,0 +1,8 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "OrdinalType",
+    "title": "OrdinalType",
+    "description": "An ordinal number is an assigned mathematical number that represents order or sequence.",
+    "type": "integer"
+}

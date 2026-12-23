@@ -1,0 +1,11 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "TextTypeArray",
+    "title": "TextTypeArray",
+    "description": "Array of TextType data - for providing a multilingual textual representation.",
+    "type": "array",
+    "items": {
+        "$ref": "TextType.json#"
+    }
+}

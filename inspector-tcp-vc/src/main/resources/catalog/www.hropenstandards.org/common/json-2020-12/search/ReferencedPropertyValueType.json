@@ -1,0 +1,21 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "ReferencedPropertyValueType",
+    "title": "ReferencedPropertyValueType",
+    "description": "Type for representing a property referenced by its path with its value(s).",
+    "type": "object",
+    "properties": {
+        "propertyPath": {
+            "description": "Identifier / path of the property.",
+            "type": "string"
+        },
+        "values": {
+            "description": "Related values.",
+            "$ref": "../base/StringTypeArray.json#"
+        }
+    },
+    "required": [
+        "propertyPath"
+    ]
+}

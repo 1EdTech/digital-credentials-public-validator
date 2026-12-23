@@ -1,0 +1,12 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "GeoPolygonType",
+    "title": "GeoPolygonType",
+    "description": "A geographical polygon - consisting of an ordered set of geographical points. A minimum of 4 points is required. The first and the last position should be identical to be a valid polygon.",
+    "type": "array",
+    "items": {
+        "$ref": "../base/GeoType.json#"
+    },
+    "minItems": 4
+}

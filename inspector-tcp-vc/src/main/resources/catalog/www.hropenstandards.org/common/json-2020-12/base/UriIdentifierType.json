@@ -1,0 +1,8 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "UriIdentifierType",
+    "title": "UriIdentifierType",
+    "description": "The URI of the related entity, typically used to represent any internet or social network address",
+    "type": "string"
+}

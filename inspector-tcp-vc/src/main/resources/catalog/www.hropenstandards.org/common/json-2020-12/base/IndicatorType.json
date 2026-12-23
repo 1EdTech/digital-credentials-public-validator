@@ -1,0 +1,8 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "IndicatorType",
+    "title": "IndicatorType",
+    "description": "An indicator is a list of two mutually exclusive boolean values that express the only possible states of a property.",
+    "type": "boolean"
+}

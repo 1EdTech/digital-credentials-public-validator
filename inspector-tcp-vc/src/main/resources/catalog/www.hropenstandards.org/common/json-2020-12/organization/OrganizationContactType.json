@@ -1,0 +1,19 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "OrganizationContactType",
+    "title": "OrganizationContactType",
+    "description": "Contains information to identify a contact person associated with an organization",
+    "type": "object",
+    "allOf": [
+        {
+            "$ref": "../person/SpecifiedPersonType.json#"
+        }
+    ],
+    "properties": {
+        "positionTitle": {
+            "description": "The position title for the contact of the organization.",
+            "type": "string"
+        }
+    }
+}

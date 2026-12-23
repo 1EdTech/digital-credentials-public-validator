@@ -1,0 +1,23 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "title": "RefSchemeType",
+    "$id": "RefSchemeType",
+    "description": "A Reference and Scheme",
+    "type": "object",
+    "properties": {
+        "reference": {
+            "description": "A URI (uniform resource identifier).",
+            "type": "string",
+            "format": "uri"
+        },
+        "scheme": {
+            "description": "A URI (uniform resource identifier) of the reference scheme.",
+            "type": "string",
+            "format": "uri"
+        }
+    },
+    "required": [
+        "reference"
+    ]
+}

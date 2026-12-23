@@ -1,0 +1,22 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "title": "RecruitingType",
+    "$id": "RecruitingType",
+    "description": "Represents the Recruiting Specification.",
+    "type": "object",
+    "properties": {
+        "candidate": {
+            "$ref": "CandidateType.json#"
+        },
+        "positionOpening": {
+            "$ref": "PositionOpeningType.json#"
+        },
+        "jobPosting": {
+            "$ref": "JobPostingType.json#"
+        },
+        "tcp": {
+            "$ref": "TrustedCareerProfileType.json#"
+        }
+    }
+}

@@ -1,0 +1,18 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "title": "VerifiableSectionType",
+    "$id": "VerifiableSectionType",
+    "description": "Adds verifications[] to a section. allOf-composed onto the section's base type so it is additive, never an alternative.",
+    "type": "object",
+    "properties": {
+        "verifications": {
+            "description": "Verifications of this entry. Optional; if present it must be non-empty.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "VerificationItemType.json#"
+            }
+        }
+    }
+}

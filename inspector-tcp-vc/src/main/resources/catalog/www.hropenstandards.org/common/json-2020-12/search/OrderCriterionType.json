@@ -1,0 +1,18 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "OrderCriterionType",
+    "title": "OrderCriterionType",
+    "description": "Type to define a single order criterion.",
+    "type": "object",
+    "properties": {
+        "propertyPath": {
+            "description": "Path of the property to be ordered by.",
+            "type": "string"
+        },
+        "options": {
+            "description": "Further parameters. May include additional information relevant for ordering.",
+            "$ref": "ParameterTypeArray.json#"
+        }
+    }
+}

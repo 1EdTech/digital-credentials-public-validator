@@ -1,0 +1,22 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "ResponsibleInclusion",
+    "title": "ResponsibleInclusion",
+    "description": "The people who are submitters and/or approvers information for an entity.",
+    "type": "object",
+    "properties": {
+        "submitters": {
+            "type": "array",
+            "items": {
+                "$ref": "ResponsibleType.json#"
+            }
+        },
+        "approvers": {
+            "type": "array",
+            "items": {
+                "$ref": "ResponsibleType.json#"
+            }
+        }
+    }
+}

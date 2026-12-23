@@ -1,0 +1,16 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "PersonProfileType",
+    "title": "PersonProfileType",
+    "description": "Represents person along with profile data.",
+    "type": "object",
+    "allOf": [
+        {
+            "$ref": "../person/PersonBaseType.json#"
+        },
+        {
+            "$ref": "PersonProfileInclusion.json#"
+        }
+    ]
+}

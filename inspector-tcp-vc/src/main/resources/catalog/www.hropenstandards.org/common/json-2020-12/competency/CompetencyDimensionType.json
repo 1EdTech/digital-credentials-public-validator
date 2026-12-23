@@ -1,0 +1,17 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "CompetencyDimensionType",
+    "title": "CompetencyDimensionType",
+    "description": "A measurable characteristic of a competency. Examples might include 'frequency of use,' 'level of interest,' etc.",
+    "type": "object",
+    "properties": {
+        "dimensionType": {
+            "description": "A code classifying the type of competency dimension.",
+            "$ref": "../base/CodeType.json#"
+        },
+        "score": {
+            "$ref": "../evaluation/ScoreType.json#"
+        }
+    }
+}

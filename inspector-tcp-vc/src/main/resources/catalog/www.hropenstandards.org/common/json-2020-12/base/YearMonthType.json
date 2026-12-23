@@ -1,0 +1,10 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "YearMonthType",
+    "title": "YearMonthType",
+    "description": "A single year and month, in the format YYYY-MM",
+    "type": "string",
+    "hropenFormat": "yearMonth",
+    "pattern": "^([12]\\d{3}-(0[1-9]|1[0-2]))$"
+}

@@ -1,0 +1,178 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "OrganizationType",
+    "title": "OrganizationType",
+    "description": "Information to identify and reference a specific legal organization.",
+    "type": "object",
+    "properties": {
+        "taxId": {
+            "description": "DEPRECATED - Use taxIds instead.",
+            "$ref": "../base/IdentifierType.json#"
+        },
+        "taxIds": {
+            "description": "A government assigned tax identifier to distinguish an organization. This typically is a country-level tax code. For example, Federal Employer Identification Number (FEIN) in the USA.",
+            "type": "array",
+            "items": {
+                "$ref": "../base/IdentifierType.json#"
+            }
+        },
+        "formerTaxId": {
+            "description": "DEPRECATED - Use formerTaxIds instead.",
+            "$ref": "../base/IdentifierType.json#"
+        },
+        "formerTaxIds": {
+            "description": "The former government assigned tax identifiers to distinguish organization. This typically is a country-level tax code. For example, Federal Employer Identification Number (FEIN) in the USA.",
+            "type": "array",
+            "items": {
+                "$ref": "../base/IdentifierType.json#"
+            }
+        },
+        "legalId": {
+            "description": "DEPRECATED - Use legalIds instead.",
+            "$ref": "../base/IdentifierType.json#"
+        },
+        "legalIds": {
+            "description": "An identifier of the organization for legal purposes. This could be a company, state, or other kind of identifier. For example, a Business Registration Number issued by a regulatory authority.",
+            "type": "array",
+            "items": {
+                "$ref": "../base/IdentifierType.json#"
+            }
+        },
+        "formerLegalIds": {
+            "description": "The former legal identifiers of an organization. The issuer is most likely a country or state. For example, a Business Registration Number issued by a regulatory authority.",
+            "type": "array",
+            "items": {
+                "$ref": "../base/IdentifierType.json#"
+            }
+        },
+        "industryCodes": {
+            "description": "DEPRECATED - Use IndustryIdentifiers instead.",
+            "type": "array",
+            "items": {
+                "$ref": "../base/CodeType.json#"
+            }
+        },
+        "industryIdentifiers": {
+            "description": "The types of industry to which the organization belongs. The Industry identifiers could be referenced to a standard taxonomy (such as NAICS) or a custom taxonomy.",
+            "type": "array",
+            "items": {
+                "$ref": "../base/IssuerIdentifierType.json#"
+            }
+        },
+        "headCount": {
+            "description": "The number of employees in the organization. Depending on the organization, this could include full-time, part-time and contractors.",
+            "$ref": "../base/NumberType.json#"
+        },
+        "revenue": {
+            "description": "The amount of revenue of the organization, typically from the most recent fiscal year.",
+            "$ref": "../base/AmountType.json#"
+        },
+        "description": {
+            "description": "A description or quick summary of the organization.",
+            "$ref": "../base/TextType.json#"
+        },
+        "geographicResponsibilityCode": {
+            "description": "A code that classifies the geographic level at which the organization operates.",
+            "$ref": "#/$defs/GeographicResponsibilityCodeList"
+        },
+        "ownershipType": {
+            "description": "A code that classifies the ownership of the organization.",
+            "$ref": "#/$defs/OwnershipTypeCodeList"
+        },
+        "organizationActivity": {
+            "description": "A description of the business activities conducted at the organization, listed by approximate percentage of revenue or sales associated with each activity.",
+            "type": "array",
+            "items": {
+                "$ref": "OrganizationActivityType.json#"
+            }
+        },
+        "stockSymbol": {
+            "description": "The stock symbol for the organization. The stock exchange symbol should also be included. Example: NYSE:XOM representing Exxon Mobile on the New York Stock Exchange.",
+            "$ref": "../base/CodeType.json#"
+        },
+        "workEnvironmentCode": {
+            "description": "A code to represent the working environment of the organization. E.g., Office, Workshop, Factory, etc.",
+            "$ref": "../base/CodeType.json#"
+        },
+        "contacts": {
+            "description": "Specific people at the organization who are contacts.",
+            "type": "array",
+            "items": {
+                "$ref": "OrganizationContactType.json#"
+            }
+        },
+        "keyStakeholders": {
+            "description": "Specific people at the organization who are key stakeholders within or to an organization, e.g., a corporate officer or owner.",
+            "type": "array",
+            "items": {
+                "$ref": "OrganizationKeyStakeholderType.json#"
+            }
+        },
+        "tradeName": {
+            "description": "DEPRECATED - Use tradeNames instead.",
+            "type": "string"
+        },
+        "tradeNames": {
+            "description": "Trade name of the organization or doing-business-as (DBA).",
+            "$ref": "../base/StringTypeArray.json#"
+        },
+        "status": {
+            "description": "The current operational status of the organization; e.g., open, temporarily closed, permanently closed, sold.",
+            "$ref": "../base/StatusType.json#"
+        },
+        "statusHistory": {
+            "description": "A history of the organization statuses; e.g., the date and code. e.g., sold, temporarily closed, permanently closed, merged, acquired, etc.",
+            "type": "array",
+            "items": {
+                "$ref": "../base/StatusType.json#"
+            }
+        },
+        "domainName": {
+            "description": "The internet domain to help identify the organization and a reference to find additional information.",
+            "type": "string",
+            "format": "uri"
+        },
+        "parentCompanyTaxId": {
+            "description": "DEPRECATED - Use parentOrganization.",
+            "$ref": "../base/IdentifierType.json#"
+        },
+        "parentCompanyName": {
+            "description": "DEPRECATED - Use parentOrganization.",
+            "type": "string"
+        },
+        "parentOrganization": {
+            "description": "The parent organization of this organization as recognizaed in a roll-up relationship of organizations in the role of organization units in an organization hierarchy; e.g., a parent company that owns a subsidiary company.",
+            "$ref": "ParentOrganizationReferenceType.json#"
+        }
+    },
+    "allOf": [
+        {
+            "$ref": "OrganizationReferenceType.json#"
+        }
+    ],
+    "$defs": {
+        "GeographicResponsibilityCodeList": {
+            "title": "GeographicResponsibilityCodeList",
+            "description": "Values that classify the geographic level at which the organization operates.",
+            "enum": [
+                "Global",
+                "National",
+                "Regional",
+                "Local"
+            ]
+        },
+        "OwnershipTypeCodeList": {
+            "title": "OwnershipTypeCodeList",
+            "description": "Values that classify the ownership of the organization.",
+            "enum": [
+                "Public",
+                "Private",
+                "NonProfit",
+                "Government",
+                "Joint Venture",
+                "Mutual"
+            ]
+        }
+    }
+}

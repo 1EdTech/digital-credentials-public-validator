@@ -1,0 +1,47 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "ParentOrganizationReferenceType",
+    "title": "OrganizationReferenceType",
+    "description": "Basic information to reference a specific legal organization.",
+    "$defs": {
+        "ResponsibilityCodeList": {
+            "title": "ResponsibilityCodeList",
+            "description": "Values that classify the level or the responsibility at which the organization operates.",
+            "enum": [
+                "Unit",
+                "Department",
+                "Division",
+                "Parent",
+                "Group",
+                "Plant",
+                "Subsidiary",
+                "Joint Venture",
+                "Branch",
+                "Holding Affiliate"
+            ]
+        }
+    },
+    "allOf": [
+        {
+            "$ref": "OrganizationReferenceType.json#"
+        }
+    ],
+    "type": "object",
+    "properties": {
+        "taxIds": {
+            "description": "A government assigned tax identifier to distinguish an organization. This typically is a country-level tax code. For example, Federal Employer Identification Number (FEIN) in the USA.",
+            "type": "array",
+            "items": {
+                "$ref": "../base/IdentifierType.json#"
+            }
+        },
+        "legalIds": {
+            "description": "An identifier of the organization for legal purposes. This could be a company, state, or other kind of identifier. For example, a Business Registration Number issued by a regulatory authority.",
+            "type": "array",
+            "items": {
+                "$ref": "../base/IdentifierType.json#"
+            }
+        }
+    }
+}

@@ -1,0 +1,28 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "title": "StringArrayRefSchemeType",
+    "$id": "StringArrayRefSchemeType",
+    "description": "A named set of text lines, which may have a reference to the definition of the text.",
+    "type": "object",
+    "properties": {
+        "name": {
+            "description": "The name for the set of text lines.",
+            "type": "string"
+        },
+        "lines": {
+            "description": "The lines of text.",
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
+        "refScheme": {
+            "description": "reference and scheme.",
+            "$ref": "RefSchemeType.json#"
+        }
+    },
+    "required": [
+        "lines"
+    ]
+}

@@ -1,0 +1,273 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "title": "TrustedCareerProfileType",
+    "$id": "TrustedCareerProfileType",
+    "description": "Trusted Career Profile (Learning and Employment Record Resume Standard).",
+    "type": "object",
+    "allOf": [
+        {
+            "$ref": "../../common/json-2020-12/base/NounType.json#"
+        }
+    ],
+    "required": [
+        "type"
+    ],
+    "properties": {
+        "type": {
+            "description": "The instance type to assist implementors of this standard to discover the schema and version of the instance. Recommend using the full URL to the schema and version for Trusted Career Profile that you are using. Example: https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/TrustedCareerProfileType.json",
+            "enum": [
+                "https://schema.hropenstandards.org/4.6/recruiting/json-2020-12/TrustedCareerProfileType.json"
+            ]
+        },
+        "narratives": {
+            "description": "Experiences, Aspirations, Interests (or any free form text elements) of a person.",
+            "type": "array",
+            "items": {
+                "$ref": "tcp/NarrativeType.json#"
+            }
+        },
+        "job": {
+            "description": "The related Job to this Trusted Career Profile.",
+            "$ref": "#/$defs/JobType"
+        },
+        "certifications": {
+            "description": "Documents or confirmations certifying the status or acquirements of the bearer, or his fulfillment of conditions which authorize them to act or practise in a specified way; hence, often equal to a certificate.",
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/ResumeCertificationType"
+            }
+        },
+        "person": {
+            "description": "Information to identify the person, including name, communication, demographic details and other identifiers.",
+            "$ref": "tcp/ResumePersonBaseType.json#"
+        },
+        "educationAndLearnings": {
+            "description": "Contains details documenting a person's education and learnings, which typically consists of formal higher education (high school or higher).",
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/EducationAndLearningsType"
+            }
+        },
+        "employmentHistories": {
+            "description": "The prior and current details of a person's employment, work, or relevant experience such as might be reported within a professional profile, CV, resume, employment application, or similar document. Details of a particular tenure of employment or work with an organization.",
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/EmploymentHistoriesType"
+            }
+        },
+        "licenses": {
+            "description": "Authoritative permission to hold a certain status or to do certain things, e.g. to practise some trade or profession. (OED license, n. a. A formal, usually a printed or written permission from a constituted authority to do something. b. The document embodying such a permission.)",
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/ResumeLicensesType"
+            }
+        },
+        "skills": {
+            "description": "Skills are proficiencies and abilities developed through training and experience. Skills are quantifiable and/or measurable. Skills may involve manipulating things, data or people, either verbally, manually or mentally to accomplish an objective. Skills can be developed with practice or appropriate training.",
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/SkillType"
+            }
+        },
+        "otherSections": {
+            "description": "Other sections on a resume or career profile. Each section is defined with a type and can have a title given by the person. Each section can contain narratives, history records and/or verifiable credentials.",
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/OtherSectionsType"
+            }
+        },
+        "employmentPreferences": {
+            "description": "A list of information about a person's preferences in an ideal employer or company.",
+            "type": "array",
+            "items": {
+                "$ref": "common/EmployerPreferenceType.json#"
+            }
+        },
+        "positionPreferences": {
+            "description": "A list of information about a person's preferences in an ideal position or role.",
+            "type": "array",
+            "items": {
+                "$ref": "common/PositionPreferenceType.json#"
+            }
+        },
+        "communication": {
+            "description": "Allows capture of information about a variety of communication channels (telephone, email, fax, messaging, address, etc.).",
+            "$ref": "../../common/json-2020-12/communication/CommunicationType.json#"
+        },
+        "attachments": {
+            "description": "Content of an attachments, which can be embedded or an external reference.",
+            "type": "array",
+            "items": {
+                "$ref": "../../common/json-2020-12/base/AttachmentType.json#"
+            }
+        }
+    },
+    "$defs": {
+        "JobType": {
+            "description": "The reference to a related job for the Resume. This can be either a JDX Job Description or an HR Open Postion Opening instance.",
+            "type": "object",
+            "properties": {
+                "JDXjobDescription": {
+                    "description": "The related JDX Job Description.",
+                    "$ref": "jdx/JobDescriptionType.json#"
+                },
+                "positionOpening": {
+                    "description": "The related HR Open Position Opening.",
+                    "$ref": "PositionOpeningType.json#"
+                }
+            },
+            "additionalProperties": false,
+            "oneOf": [
+                {
+                    "required": [
+                        "JDXjobDescription"
+                    ]
+                },
+                {
+                    "required": [
+                        "positionOpening"
+                    ]
+                }
+            ]
+        },
+        "HROpenEducationAttendanceInternalType": {
+            "allOf": [
+                {
+                    "$ref": "../../common/json-2020-12/profile/EducationAttendanceType.json#"
+                },
+                {
+                    "type": "object",
+                    "required": [
+                        "institution"
+                    ]
+                }
+            ]
+        },
+        "EducationAndLearningsType": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/HROpenEducationAttendanceInternalType"
+                },
+                {
+                    "$ref": "tcp/VerifiableSectionType.json#"
+                }
+            ]
+        },
+        "HROpenEmploymentHistoryInternalType": {
+            "allOf": [
+                {
+                    "$ref": "../../common/json-2020-12/profile/EmployerHistoryType.json#"
+                },
+                {
+                    "type": "object",
+                    "required": [
+                        "organization"
+                    ]
+                }
+            ]
+        },
+        "EmploymentHistoriesType": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/HROpenEmploymentHistoryInternalType"
+                },
+                {
+                    "$ref": "tcp/VerifiableSectionType.json#"
+                }
+            ]
+        },
+        "HROpenCertificationInternalType": {
+            "allOf": [
+                {
+                    "$ref": "../../common/json-2020-12/profile/CertificationType.json#"
+                },
+                {
+                    "type": "object",
+                    "required": [
+                        "issuingAuthority"
+                    ]
+                }
+            ]
+        },
+        "ResumeCertificationType": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/HROpenCertificationInternalType"
+                },
+                {
+                    "$ref": "tcp/VerifiableSectionType.json#"
+                }
+            ]
+        },
+        "HROpenLicenseInternalType": {
+            "allOf": [
+                {
+                    "$ref": "../../common/json-2020-12/profile/LicenseType.json#"
+                },
+                {
+                    "type": "object",
+                    "required": [
+                        "issuingAuthority"
+                    ]
+                }
+            ]
+        },
+        "ResumeLicensesType": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/HROpenLicenseInternalType"
+                },
+                {
+                    "$ref": "tcp/VerifiableSectionType.json#"
+                }
+            ]
+        },
+        "HROpenOtherSectionInternalType": {
+            "allOf": [
+                {
+                    "$ref": "tcp/OtherSectionType.json#"
+                },
+                {
+                    "type": "object",
+                    "required": [
+                        "sectionType"
+                    ]
+                }
+            ]
+        },
+        "OtherSectionsType": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/HROpenOtherSectionInternalType"
+                },
+                {
+                    "$ref": "tcp/VerifiableSectionType.json#"
+                }
+            ]
+        },
+        "HROpenSkillInternalType": {
+            "allOf": [
+                {
+                    "$ref": "tcp/SkillType.json#"
+                },
+                {
+                    "type": "object",
+                    "required": [
+                        "name"
+                    ]
+                }
+            ]
+        },
+        "SkillType": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/HROpenSkillInternalType"
+                },
+                {
+                    "$ref": "tcp/VerifiableSectionType.json#"
+                }
+            ]
+        }
+    }
+}

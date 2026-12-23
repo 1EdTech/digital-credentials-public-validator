@@ -1,0 +1,24 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "PayRateType",
+    "title": "PayRateType",
+    "description": "Associates billing and/or pay rate information with time worked information reported on an entity.",
+    "type": "object",
+    "allOf": [
+        {
+            "$ref": "../base/EntityType.json#"
+        }
+    ],
+    "properties": {
+        "amount": {
+            "$ref": "../base/AmountType.json#"
+        },
+        "intervalCode": {
+            "$ref": "../codelist/PayRateIntervalCodeList.json#"
+        }
+    },
+    "required": [
+        "amount"
+    ]
+}

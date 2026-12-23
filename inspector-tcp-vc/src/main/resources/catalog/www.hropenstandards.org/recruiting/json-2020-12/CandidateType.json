@@ -1,0 +1,353 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "title": "CandidateType",
+    "$id": "CandidateType",
+    "description": "A person who is requesting consideration or is being considered for a current or future position at a company.",
+    "type": "object",
+    "allOf": [
+        {
+            "$ref": "../../common/json-2020-12/base/NounType.json#"
+        }
+    ],
+    "properties": {
+        "uri": {
+            "description": "A URI (uniform resource identifier) to more information on the candidate on the internet. This could include a public profile URL, an online resume, or a person website.",
+            "type": "string",
+            "format": "uri"
+        },
+        "distributionGuidelines": {
+            "description": "Instructions on how this candidate should be distributed to third parties.",
+            "$ref": "#/$defs/DistributionGuidelinesType"
+        },
+        "person": {
+            "description": "Information to identify the person, including name, communication, demographic details and other identifiers.",
+            "$ref": "#/$defs/CandidatePersonType"
+        },
+        "profiles": {
+            "description": "Information on the profiles of a candidate. A typical candidate will have one profile, but additional profiles can be included in difference languages, presentations, or industry focus.",
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/CandidateProfileType"
+            }
+        }
+    },
+    "$defs": {
+        "CandidatePersonType": {
+            "title": "CandidatePersonType",
+            "description": "A collection of demographic and personal data about a candidate - a person being considered for, or who has otherwise been associated with, a position opening or resource requirement.",
+            "type": "object",
+            "allOf": [
+                {
+                    "$ref": "../../common/json-2020-12/person/PersonBaseType.json#"
+                },
+                {
+                    "$ref": "../../common/json-2020-12/person/PersonPhysicalInclusion.json#"
+                },
+                {
+                    "$ref": "../../common/json-2020-12/person/PersonLegalInclusion.json#"
+                }
+            ]
+        },
+        "CandidateProfileType": {
+            "title": "CandidateProfileType",
+            "description": "Contains structured information about a candidate, including information about their past experiences (Work History, Education History, etc.). This information can be used for evaluation or submission of candidacy for a position opening or resource requirement.",
+            "allOf": [
+                {
+                    "$ref": "../../common/json-2020-12/profile/PersonProfileInclusion.json#"
+                }
+            ],
+            "type": "object",
+            "properties": {
+                "profileId": {
+                    "description": "The primary identifier of the candidate profile. This should be the identifier assigned by the owner of the data.",
+                    "$ref": "../../common/json-2020-12/base/IdentifierType.json#"
+                },
+                "alternateIds": {
+                    "description": "An array of other identifiers for the candidate profile. These may be identifiers assigned by other trading partners or third party systems.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "../../common/json-2020-12/base/IdentifierType.json#"
+                    }
+                },
+                "personAvailability": {
+                    "description": "The availability of this profile to be considered for work assignments.",
+                    "$ref": "#/$defs/PersonAvailabilityType"
+                },
+                "processingInformation": {
+                    "description": "Instructions to a third party on how this profile should be processed.",
+                    "type": "string"
+                },
+                "distributionGuidelines": {
+                    "description": "Instructions to a third party on how this profile should be distributed.",
+                    "$ref": "#/$defs/DistributionGuidelinesType"
+                },
+                "associatedPositionOpenings": {
+                    "description": "The positions in which this candidate is associated. This could be due to application or source activities.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/AssociatedPositionOpeningType"
+                    }
+                },
+                "objective": {
+                    "description": "The objective of the candidate in finding appropriate employment. A brief statement on career and position goals.",
+                    "type": "string"
+                },
+                "executiveSummary": {
+                    "description": "A concise section describing the experience of the candidate, or an introduction to the candidate.",
+                    "type": "string"
+                },
+                "employerPreferences": {
+                    "description": "A list of information about a candidate's preferences in an ideal employer or company.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "common/EmployerPreferenceType.json#"
+                    }
+                },
+                "positionPreferences": {
+                    "description": "A list of information about a candidate's preferences in an ideal position or role.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "common/PositionPreferenceType.json#"
+                    }
+                },
+                "candidateRelationships": {
+                    "description": "A list of information about a candidate's relationship to the (potential) employer.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/CandidateRelationshipType"
+                    }
+                },
+                "candidateSources": {
+                    "description": "A list of information about a candidate's sources.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/CandidateSourceType"
+                    }
+                },
+                "applicationProcessHistory": {
+                    "description": "Information about the application process history.",
+                    "$ref": "../../common/json-2020-12/process/ProcessHistoryType.json#"
+                },
+                "workLifeCycles": {
+                    "description": "Information to specify details on the recruiting life cycle. For example, application date, hire date, rejection date including rejection reason, etc.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "../../common/json-2020-12/work/WorkLifeCycleType.json#"
+                    }
+                }
+            }
+        },
+        "PersonAvailabilityType": {
+            "title": "PersonAvailabilityType",
+            "description": "Details about when a person is available for work engagements.",
+            "type": "object",
+            "properties": {
+                "availabilityDates": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/AvailabilityDatesType"
+                    }
+                },
+                "noticePeriodMeasure": {
+                    "description": "The notice period that is required.",
+                    "$ref": "../../common/json-2020-12/base/MeasureType.json#"
+                },
+                "immediateStartIndicator": {
+                    "description": "An indicator that the person could start immediately.",
+                    "$ref": "../../common/json-2020-12/base/IndicatorType.json#"
+                }
+            }
+        },
+        "AvailabilityDatesType": {
+            "title": "AvailabilityDatesType",
+            "description": "The dates of availability for work engagements.",
+            "type": "object",
+            "properties": {
+                "startDateTime": {
+                    "$ref": "../../common/json-2020-12/base/FormattedDateTimeType.json#"
+                },
+                "endDateTime": {
+                    "$ref": "../../common/json-2020-12/base/FormattedDateTimeType.json#"
+                }
+            }
+        },
+        "DistributionGuidelinesType": {
+            "title": "DistributionGuidelinesType",
+            "description": "The rules for dispersing information contained in the object to a person or organization.",
+            "type": "object",
+            "properties": {
+                "doNotRedistributeIndicator": {
+                    "description": "An indicator to not redistribute this to other third parties.",
+                    "$ref": "../../common/json-2020-12/base/IndicatorType.json#"
+                },
+                "distributeTo": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/DistributeToType"
+                    }
+                },
+                "doNotDistributeTo": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/DoNotDistributeToType"
+                    }
+                }
+            }
+        },
+        "DistributionType": {
+            "title": "DistributionType",
+            "description": "The person or organization to which objects should (not) be distributed, and the related effective dates.",
+            "type": "object",
+            "properties": {
+                "startDate": {
+                    "$ref": "../../common/json-2020-12/base/FormattedDateTimeType.json#"
+                },
+                "endDate": {
+                    "$ref": "../../common/json-2020-12/base/FormattedDateTimeType.json#"
+                },
+                "duration": {
+                    "$ref": "../../common/json-2020-12/base/DurationType.json#"
+                },
+                "person": {
+                    "$ref": "../../common/json-2020-12/base/EntityType.json#"
+                },
+                "organization": {
+                    "$ref": "../../common/json-2020-12/organization/OrganizationType.json#"
+                },
+                "communication": {
+                    "$ref": "../../common/json-2020-12/communication/CommunicationType.json#"
+                },
+                "descriptions": {
+                    "$ref": "../../common/json-2020-12/base/StringTypeArray.json#"
+                }
+            }
+        },
+        "DistributeToType": {
+            "title": "DistributeToType",
+            "description": "The person or organization to which the objects should be delivered, and the effective dates of this distribution.",
+            "type": "object",
+            "allOf": [
+                {
+                    "$ref": "#/$defs/DistributionType"
+                }
+            ]
+        },
+        "DoNotDistributeToType": {
+            "title": "DoNotDistributeToType",
+            "description": "The person or organization to which the objects should not be delivered (excluded), including the effective dates to this exclusion.",
+            "type": "object",
+            "allOf": [
+                {
+                    "$ref": "#/$defs/DistributionType"
+                }
+            ]
+        },
+        "AssociatedPositionOpeningType": {
+            "title": "AssociatedPositionOpeningType",
+            "description": "Contains details answering the questions: 1. What, if any, are the position openings with which is the candidate associated? 2. How did the candidate become associated with those positions? The positionOpeningId, positionTitle, and positionUri components address the first question. The candidateAppliedIndicator addresses the second question. All elements are optional. In general, a candidate becomes associated with a position by applying to be considered for the position or by having been sourced and matched to the opening through some manner of automated and/or human-initiated recruiting or research process.",
+            "type": "object",
+            "properties": {
+                "positionOpeningId": {
+                    "description": "An identifier to a related position opening (related to recruiting for a job).",
+                    "$ref": "../../common/json-2020-12/base/IdentifierType.json#"
+                },
+                "staffingOrderId": {
+                    "description": "An identifier to a related staffing order (related to filling a position from a staffing organization).",
+                    "$ref": "../../common/json-2020-12/base/IdentifierType.json#"
+                },
+                "positionTitle": {
+                    "description": "A short phrase describing the position as it would be listed on a business card or in a company directory. OED: An appellation attaching to a position in virtue of rank, function or office.",
+                    "type": "string"
+                },
+                "positionUri": {
+                    "description": "A Uniform Resource Identifier to the associated position opening. This is often a web page or HTTP URL.",
+                    "type": "string",
+                    "format": "uri"
+                },
+                "candidateAppliedIndicator": {
+                    "description": "An indicator that the candidate applied to this associated position.",
+                    "$ref": "../../common/json-2020-12/base/IndicatorType.json#"
+                },
+                "dispositionStatus": {
+                    "description": "The current disposition status of the candidate to the associated position opening.",
+                    "$ref": "#/$defs/DispositionStatusType"
+                }
+            }
+        },
+        "DispositionStatusType": {
+            "title": "DispositionStatusType",
+            "description": "Contains the related disposition or status of a candidate related to a specific position opening.",
+            "type": "object",
+            "properties": {
+                "name": {
+                    "description": "The name of the disposition status.",
+                    "type": "string"
+                },
+                "code": {
+                    "description": "The code of the disposition status.",
+                    "$ref": "../../common/json-2020-12/base/CodeType.json#"
+                },
+                "description": {
+                    "description": "Description of the disposition status.",
+                    "type": "string"
+                },
+                "reasonCode": {
+                    "description": "A reason code representing the reason for the disposition change.",
+                    "$ref": "../../common/json-2020-12/base/CodeType.json#"
+                },
+                "reasonDescription": {
+                    "description": "Description of the reason for the status code change. Typically used for the rejection reason or hire reason.",
+                    "type": "string"
+                },
+                "date": {
+                    "description": "The date of the disposition change.",
+                    "$ref": "../../common/json-2020-12/base/FormattedDateTimeType.json#"
+                }
+            }
+        },
+        "CandidateRelationshipType": {
+            "title": "CandidateRelationshipType",
+            "description": "Information about the relationship of a candidate to the (potential) employer of his/her candidacy.",
+            "type": "object",
+            "properties": {
+                "candidateRelationshipId": {
+                    "description": "An identifier for the relationship of a candidate to a (potential) employer, e.g. current or former employee number.",
+                    "$ref": "../../common/json-2020-12/base/IdentifierType.json#"
+                },
+                "internalCandidateIndicator": {
+                    "description": "An indicator to classify the candidate as internal to the (potential) employer. This could be a current employee, current intern, or current contractor.",
+                    "$ref": "../../common/json-2020-12/base/IndicatorType.json#"
+                },
+                "candidateRelationshipCode": {
+                    "description": "A code classifying the relationship of a candidate to a (potential) employer.",
+                    "$ref": "codelist/CandidateRelationshipCodeList.json#"
+                },
+                "otherCandidateRelationshipCode": {
+                    "description": "Further information characterizing the relationship of a candidate to a (potential) employer. Mostly vendor or employer specific.",
+                    "$ref": "../../common/json-2020-12/base/CodeType.json#"
+                }
+            }
+        },
+        "CandidateSourceType": {
+            "title": "CandidateSourceType",
+            "description": "Information about the source of a candidate.",
+            "type": "object",
+            "allOf": [
+                {
+                    "$ref": "../../common/json-2020-12/base/EntityType.json#"
+                }
+            ],
+            "properties": {
+                "type": {
+                    "description": "Information on the type of source.",
+                    "type": "string"
+                },
+                "order": {
+                    "description": "Information on the order of source.",
+                    "type": "number"
+                }
+            }
+        }
+    }
+}

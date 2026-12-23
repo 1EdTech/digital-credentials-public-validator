@@ -1,0 +1,16 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "EffectiveTimePeriodType",
+    "title": "EffectiveTimePeriodType",
+    "description": "A time period in which an associated object is effective.",
+    "type": "object",
+    "properties": {
+        "validFrom": {
+            "$ref": "DateTimeType.json#"
+        },
+        "validTo": {
+            "$ref": "DateTimeType.json#"
+        }
+    }
+}

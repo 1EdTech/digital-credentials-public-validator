@@ -1,0 +1,22 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "version": "4.6.0",
+    "$id": "PersonLegalType",
+    "title": "PersonLegalType",
+    "description": "Represents person along with legal data.",
+    "type": "object",
+    "allOf": [
+        {
+            "$ref": "PersonBaseType.json#"
+        },
+        {
+            "$ref": "PersonLegalInclusion.json#"
+        }
+    ],
+    "properties": {
+        "disabilityIndicator": {
+            "description": "Legal details about a person, e.g. passport, parents names, marital status.",
+            "$ref": "../base/IndicatorType.json#"
+        }
+    }
+}
