@@ -24,10 +24,12 @@ import org.oneedtech.inspect.core.probe.Probe;
 import org.oneedtech.inspect.core.probe.RunContext;
 import org.oneedtech.inspect.core.probe.RunContext.Key;
 import org.oneedtech.inspect.core.probe.json.JsonPathEvaluator;
+import org.oneedtech.inspect.core.probe.json.JsonSchemaProbe;
 import org.oneedtech.inspect.core.report.Report;
 import org.oneedtech.inspect.core.report.ReportItems;
 import org.oneedtech.inspect.schema.JsonSchemaCache;
 import org.oneedtech.inspect.schema.SchemaKey;
+import org.oneedtech.inspect.tcp.vc.schema.TCPJsonSchemas;
 import org.oneedtech.inspect.util.json.ObjectMapperCache;
 import org.oneedtech.inspect.util.resource.Resource;
 import org.oneedtech.inspect.util.resource.ResourceType;
@@ -45,7 +47,6 @@ import org.oneedtech.inspect.vc.probe.EmbeddedProofProbe;
 import org.oneedtech.inspect.vc.probe.ExpirationProbe;
 import org.oneedtech.inspect.vc.probe.InlineJsonSchemaProbe;
 import org.oneedtech.inspect.vc.probe.IssuanceProbe;
-import org.oneedtech.inspect.vc.probe.JsonSchemasProbe;
 import org.oneedtech.inspect.vc.probe.RevocationListProbe;
 import org.oneedtech.inspect.vc.probe.TypePropertyProbe;
 import org.oneedtech.inspect.vc.util.CachingDocumentLoader;
@@ -112,7 +113,7 @@ public class TCPInspector extends VCInspector {
       // canonical schema
       SchemaKey schema = tcpVc.getSchemaKey().orElseThrow();
       probeCount++;
-      accumulator.add(new JsonSchemasProbe(schema).run(tcpVc, ctx));
+      accumulator.add(new JsonSchemaProbe(TCPJsonSchemas.get(schema)).run(tcpVc.getJson(), ctx));
       if (broken(accumulator)) return abort(ctx, accumulator, probeCount);
 
       // inline schema

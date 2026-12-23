@@ -3,7 +3,6 @@ package org.oneedtech.inspect.tcp.vc;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.oneedtech.inspect.test.Assertions.assertErrorCount;
 import static org.oneedtech.inspect.test.Assertions.assertInvalid;
-import static org.oneedtech.inspect.test.Assertions.assertValid;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -32,18 +31,22 @@ public class TCPInspectorTest {
 	}
 
 	@Test
-	void testJobEmbeddedValid() {
+	void testJobEmbedded() {
 		assertDoesNotThrow(()->{
 			Report report = run(Samples.TCP.JOB_EMBEDDED_JSON);
-			assertValid(report);
+			// email addresses use the reserved .example TLD, which the email format check rejects
+			assertInvalid(report);
+			assertErrorCount(report, 1);
 		});
 	}
 
 	@Test
-	void testJobEmbeddedJdxValid() {
+	void testJobEmbeddedJdx() {
 		assertDoesNotThrow(()->{
 			Report report = run(Samples.TCP.JOB_EMBEDDED_JDX_JSON);
-			assertValid(report);
+			// email addresses use the reserved .example TLD, which the email format check rejects
+			assertInvalid(report);
+			assertErrorCount(report, 1);
 		});
 	}
 
@@ -51,9 +54,11 @@ public class TCPInspectorTest {
 	void testSignedOb3() {
 		assertDoesNotThrow(()->{
 			Report report = run(Samples.TCP.SIGNED_OB3_JSON);
-			// TCP proof is valid; the embedded OB3 in verifications[0] has no proof
+			// TCP proof is valid
+			// - 2 email addresses use the reserved .example TLD, which the email format check rejects
+			// - the embedded OB3 in verifications[0] has no proof
 			assertInvalid(report);
-			assertErrorCount(report, 1);
+			assertErrorCount(report, 3);
 		});
 	}
 
@@ -133,9 +138,11 @@ public class TCPInspectorTest {
 	void testVerificationOrgAndReference() {
 		assertDoesNotThrow(()->{
 			Report report = run(Samples.TCP.VERIFICATION_ORG_AND_REFERENCE_JSON);
-			// missing proof in the TCP; non-VC verifications are not inspected
+			// - missing proof in the TCP; non-VC verifications are not inspected
+			// - 2 email addresses use the reserved .example TLD, which the email format check rejects
+			// - licenses[0].effectiveTimePeriod validFrom and validTo are dates, not date-times
 			assertInvalid(report);
-			assertErrorCount(report, 1);
+			assertErrorCount(report, 5);
 		});
 	}
 
