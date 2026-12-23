@@ -11,7 +11,13 @@ import static org.oneedtech.inspect.test.Assertions.assertValid;
 import static org.oneedtech.inspect.test.Assertions.assertWarning;
 import static org.velocitynetwork.contracts.CryptoUtils.hexToBytes;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.collect.Iterables;
+import com.google.common.io.CharSource;
+import java.io.InputStream;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -24,7 +30,10 @@ import org.oneedtech.inspect.core.Inspector.Behavior;
 import org.oneedtech.inspect.core.probe.GeneratedObject;
 import org.oneedtech.inspect.core.probe.json.JsonSchemaProbe;
 import org.oneedtech.inspect.core.report.Report;
+import org.oneedtech.inspect.core.report.ReportItem;
 import org.oneedtech.inspect.test.PrintHelper;
+import org.oneedtech.inspect.util.resource.ResourceType;
+import org.oneedtech.inspect.util.resource.StringResource;
 import org.oneedtech.inspect.vc.jsonld.probe.JsonLDValidationProbe;
 import org.oneedtech.inspect.vc.probe.ContextPropertyProbe;
 import org.oneedtech.inspect.vc.probe.CredentialSubjectProbe;
@@ -36,6 +45,7 @@ import org.oneedtech.inspect.vc.probe.InlineJsonSchemaProbe;
 import org.oneedtech.inspect.vc.probe.IssuanceProbe;
 import org.oneedtech.inspect.vc.probe.IssuerProbe;
 import org.oneedtech.inspect.vc.probe.RevocationListProbe;
+import org.oneedtech.inspect.vc.probe.ResultDescriptionReferenceProbe;
 import org.oneedtech.inspect.vc.probe.TypePropertyProbe;
 import org.oneedtech.inspect.vc.status.bitstring.BitstringStatusListProbe;
 import org.velocitynetwork.contracts.VelocityNetworkDidResolver;
@@ -381,6 +391,28 @@ public class OB30Tests {
 	}
 
 	@Test
+	void testSimpleJsonUnresolvedResultDescriptionReference() {
+		//a result references a resultDescription id not present in the achievement
+		assertDoesNotThrow(()->{
+			Report report = validator.run(Samples.OB30.JSON.SIMPLE_JSON_UNRESOLVED_RESULT_DESCRIPTION_REFERENCE.asFileResource());
+			if(verbose) PrintHelper.print(report, true);
+			assertInvalid(report);
+			assertHasProbeID(report, ResultDescriptionReferenceProbe.ID, true);
+		});
+	}
+
+	@Test
+	void testSimpleJsonUnresolvedResultDescriptionReferenceNoDescriptions() {
+		//results reference a resultDescription but the achievement has none
+		assertDoesNotThrow(()->{
+			Report report = validator.run(Samples.OB30.JSON.SIMPLE_JSON_UNRESOLVED_RESULT_DESCRIPTION_REFERENCE_NO_DESCRIPTIONS.asFileResource());
+			if(verbose) PrintHelper.print(report, true);
+			assertInvalid(report);
+			assertHasProbeID(report, ResultDescriptionReferenceProbe.ID, true);
+		});
+	}
+
+	@Test
 	void testSimpleJsonInvalidCredentialSubjectProfileType() {
 		//add a dumb value to .type and remove the ob type
 		assertDoesNotThrow(()->{
@@ -543,6 +575,13 @@ public class OB30Tests {
 			Report report = validator.run(Samples.OB30.JSON.SIMPLE_BBS_2023_JSON.asFileResource());
 			if(verbose) PrintHelper.print(report, true);
 			assertValid(report);
+	void testDerivedCredentialWithPoisonedSubjectStopsAtWorkLimit() {
+		assertDoesNotThrow(()->{
+			ObjectNode credential = derivedCredential();
+			((ObjectNode) credential.get("credentialSubject")).set(CLIQUE_EDGE, test074Clique());
+			Report report = validator.run(new StringResource(CharSource.wrap(credential.toString()), "poisoned-subject.json", ResourceType.JSON));
+			if(verbose) PrintHelper.print(report, true);
+			assertTrue(stoppedAtWorkLimit(report));
 		});
 	}
 
@@ -575,6 +614,43 @@ public class OB30Tests {
 			assertInvalid(report);
 			assertHasProbeID(report, EmbeddedProofProbe.ID, true);
 		});
+	void testDerivedCredentialWithPoisonedProofStopsAtWorkLimit() {
+		assertDoesNotThrow(()->{
+			ObjectNode credential = derivedCredential();
+			((ObjectNode) credential.get("proof").get(0)).set(CLIQUE_EDGE, test074Clique());
+			Report report = validator.run(new StringResource(CharSource.wrap(credential.toString()), "poisoned-proof.json", ResourceType.JSON));
+			if(verbose) PrintHelper.print(report, true);
+			assertTrue(stoppedAtWorkLimit(report));
+		});
+	}
+
+	private static final String CLIQUE_EDGE = "https://example.com/p";
+
+	private static ObjectNode derivedCredential() throws Exception {
+		try (InputStream in = OB30Tests.class.getClassLoader().getResourceAsStream("ob30/sd/derivedcredential.json")) {
+			return (ObjectNode) new ObjectMapper().readTree(in);
+		}
+	}
+
+	// Ten blank nodes that all link to each other, the shape of W3C rdf-canon test074c.
+	private static ArrayNode test074Clique() {
+		ArrayNode nodes = JsonNodeFactory.instance.arrayNode();
+		for (int from = 0; from < 10; from++) {
+			ArrayNode targets = nodes.addObject().put("@id", "_:e" + from).putArray(CLIQUE_EDGE);
+			for (int to = 0; to < 10; to++) {
+				targets.addObject().put("@id", "_:e" + to);
+			}
+		}
+		return nodes;
+	}
+
+	private static boolean stoppedAtWorkLimit(Report report) {
+		for (ReportItem item : report) {
+			if (EmbeddedProofProbe.ID.equals(item.getGenerator()) && String.valueOf(item.getMessage()).contains("exceeded the work limit")) {
+				return true;
+			}
+		}
+		return false;
 	}
 
   static class MockVelocityNetworkMetadataRegistry

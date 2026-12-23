@@ -11,6 +11,7 @@ import static org.oneedtech.inspect.vc.VerifiableCredential.Type.VerifiablePrese
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import org.oneedtech.inspect.schema.Catalog;
@@ -57,6 +58,28 @@ public class VerifiableCredential extends Credential {
   public VCVersion getVersion() {
     return version;
   }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>A CLR secured as a JWT has its own schema, where nested credentials must be compact JWS
+   * strings. There is one for VC 1.1 and one for VC 2.0.
+   */
+  @Override
+  public Optional<SchemaKey> getSchemaKey() {
+    return super.getSchemaKey()
+        .map(
+            key ->
+                getProofType() == ProofType.EXTERNAL
+                    ? jwtPayloadSchemas.getOrDefault(key, key)
+                    : key);
+  }
+
+  /** The schemas that are replaced by another one when the credential is secured as a JWT. */
+  private static final Map<SchemaKey, SchemaKey> jwtPayloadSchemas =
+      Map.of(
+          Catalog.CLR_20_CLRCREDENTIAL_JSON, Catalog.CLR_20_CLRCREDENTIALJWTPAYLOAD_JSON,
+          Catalog.CLR_20_ANY_CLRCREDENTIAL_JSON, Catalog.CLR_20_CLRCREDENTIALJWTPAYLOADV1P1_JSON);
 
   // private static final Map<CredentialEnum, SchemaKey> schemas =
   //     new ImmutableMap.Builder<CredentialEnum, SchemaKey>()
@@ -276,7 +299,11 @@ public class VerifiableCredential extends Credential {
   public static class Builder extends Credential.Builder<VerifiableCredential> {
     @Override
     public VerifiableCredential build() {
-      VCVersion version = VCVersion.of(getJsonData().get("@context"));
+      JsonNode context = getJsonData().get("@context");
+      if (context == null) {
+        throw new IllegalArgumentException("not a credential: it has no @context");
+      }
+      VCVersion version = VCVersion.of(context);
 
       return new VerifiableCredential(getResource(), getJsonData(), getJwt(), version.schemas, version);
     }

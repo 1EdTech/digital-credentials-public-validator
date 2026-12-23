@@ -9,7 +9,6 @@ import static org.oneedtech.inspect.vc.Credential.CREDENTIAL_KEY;
 import static org.oneedtech.inspect.vc.VCInspector.InjectionKeys.*;
 import static org.oneedtech.inspect.vc.VerifiableCredential.REFRESH_SERVICE_RESOURCE_TYPES;
 import static org.oneedtech.inspect.vc.VerifiableCredential.ProofType.EXTERNAL;
-import static org.oneedtech.inspect.vc.payload.PayloadParser.fromJwt;
 import static org.oneedtech.inspect.vc.util.JsonNodeUtil.asNodeList;
 
 import java.net.URI;
@@ -26,6 +25,7 @@ import org.oneedtech.inspect.core.probe.RunContext.Key;
 import org.oneedtech.inspect.core.probe.json.JsonPathEvaluator;
 import org.oneedtech.inspect.core.report.Report;
 import org.oneedtech.inspect.core.report.ReportItems;
+import org.oneedtech.inspect.schema.Catalog;
 import org.oneedtech.inspect.schema.JsonSchemaCache;
 import org.oneedtech.inspect.schema.SchemaKey;
 import org.oneedtech.inspect.util.json.ObjectMapperCache;
@@ -117,18 +117,7 @@ public class CLR20Inspector extends VCInspector {
 		}
       	DidResolver didResolver = new SimpleDidResolver(this.didResolutionUrl, velocityNetworkDidResolver);
 
-		VerifiableCredential.Builder credentialBuilder = new VerifiableCredential.Builder();
-		RunContext ctx = new RunContext.Builder()
-				.put(this)
-				.put(resource)
-				.put(Key.JACKSON_OBJECTMAPPER, mapper)
-				.put(Key.JSONPATH_EVALUATOR, jsonPath)
-				.put(Key.GENERATED_OBJECT_BUILDER, credentialBuilder)
-				.put(Key.PNG_CREDENTIAL_KEY, PngParser.Keys.CLR20)
-				.put(Key.SVG_CREDENTIAL_QNAME, SvgParser.QNames.CLR20)
-				.put(Key.JWT_CREDENTIAL_NODE_NAME, VerifiableCredential.JWT_NODE_NAME)
-				.put(RunContextKey.DID_RESOLVER, didResolver)
-				.build();
+		RunContext ctx = newContext(resource, mapper, jsonPath, didResolver);
 
 		List<ReportItems> accumulator = new ArrayList<>();
 		int probeCount = 0;
@@ -137,7 +126,7 @@ public class CLR20Inspector extends VCInspector {
             //detect type (png, svg, json, jwt) and extract json data
             probeCount++;
             accumulator.add(new CredentialParseProbe().run(resource, ctx));
-            if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
+            if(broken(accumulator, true)) return abort(ctx, accumulator, probeCount);
 
             //we expect the above to place a generated object in the context
 			VerifiableCredential clr = ctx.getGeneratedObject(VerifiableCredential.ID);
@@ -156,9 +145,13 @@ public class CLR20Inspector extends VCInspector {
 			accumulator.add(new JsonSchemasProbe(schema).run(clr, ctx));
 			if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
 
-			// inline schema
+			// inline schema. A JWT payload keeps the credentialSchema of the ClrCredential it was made from,
+			// which can't be met once the nested credentials are compact JWS strings, so skip those too.
+			List<SchemaKey> skippedSchemas = clr.getProofType() == EXTERNAL
+					? List.of(schema, Catalog.CLR_20_CLRCREDENTIAL_JSON, Catalog.CLR_20_ANY_CLRCREDENTIAL_JSON)
+					: List.of(schema);
 			probeCount++;
-			accumulator.add(new InlineJsonSchemaProbe(schema).run(clr.getJson(), ctx));
+			accumulator.add(new InlineJsonSchemaProbe(skippedSchemas).run(clr.getJson(), ctx));
 			if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
 
 			//credentialSubject
@@ -196,31 +189,22 @@ public class CLR20Inspector extends VCInspector {
 				if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
 			}
 
-			//embedded endorsements
+			//embedded endorsements, as JSON or as JWT. Those of a nested badge object are included, although the
+			//Open Badges inspector checks them again: nothing else checks those of other nested credentials.
 			EndorsementInspector.Builder endorsementInspectorBuilder = new EndorsementInspector.Builder();
 			if (didResolutionUrl != null) {
 				endorsementInspectorBuilder = endorsementInspectorBuilder.inject(DID_RESOLUTION_SERVICE_URL, didResolutionUrl);
 			}
 			EndorsementInspector endorsementInspector = endorsementInspectorBuilder.build();
 
-			List<JsonNode> endorsements = asNodeList(clr.getJson(), "$..endorsement", jsonPath);
-			for(JsonNode node : endorsements) {
+			for(Report report : endorsementInspector.runEndorsementsOf(resource, clr.getJson())) {
 				probeCount++;
-				VerifiableCredential endorsement = credentialBuilder.resource(resource).jsonData(node).build();
-				accumulator.add(endorsementInspector.run(resource, Map.of(CREDENTIAL_KEY, endorsement)));
-			}
-
-			//embedded jwt endorsements
-			endorsements = asNodeList(clr.getJson(), "$..endorsementJwt", jsonPath);
-			for(JsonNode node : endorsements) {
-				probeCount++;
-				String jwt = node.asText();
-				JsonNode vcNode = fromJwt(jwt, ctx);
-				VerifiableCredential endorsement = credentialBuilder.resource(resource).jsonData(vcNode).jwt(jwt).build();
-				accumulator.add(endorsementInspector.run(resource, Map.of(CREDENTIAL_KEY, endorsement)));
+				accumulator.add(report);
 			}
 
 			//embedded subject credentials
+			//Each nested credential gets its own builder: a builder keeps the jwt it was given, and
+			//a jwt that isn't the credential's own would be taken as its external proof.
 			String path = "$.credentialSubject.verifiableCredential";
 			List<JsonNode> vcs = asNodeList(clr.getJson(), path, jsonPath);
 			OB30Inspector.Builder obInspectorBuilder = new OB30Inspector.Builder()
@@ -234,13 +218,27 @@ public class CLR20Inspector extends VCInspector {
 				JsonNode node = vcs.get(i);
 				String systemId = new StringBuilder().append(resource.getID()).append('/')
 						.append(path).append('[').append(i).append(']').toString();
-				Resource vcr = new StringResource(CharSource.wrap(node.toString()), systemId, ResourceType.JSON);
-				VerifiableCredential vc = credentialBuilder.resource(vcr).jsonData(node).build();
+				//a string is a compact JWS
+				Resource vcr = node.isTextual()
+						? new StringResource(CharSource.wrap(node.asText()), systemId, ResourceType.JWT)
+						: new StringResource(CharSource.wrap(node.toString()), systemId, ResourceType.JSON);
+				RunContext vcCtx = newContext(vcr, mapper, jsonPath, didResolver);
+				probeCount++;
+				ReportItems parsed = new CredentialParseProbe().run(vcr, vcCtx);
+				accumulator.add(parsed);
+				if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
+				if(broken(List.of(parsed), true)) continue; //nothing to check in this one
+				VerifiableCredential vc = vcCtx.getGeneratedObject(VerifiableCredential.ID);
 
 				if(vc.getCredentialType() == Type.AchievementCredential) {
 					Report report = obInspector.run(vcr, Map.of(CREDENTIAL_KEY, vc));
 					probeCount += report.getSummary().getTotalRun();
 					accumulator.add(report);
+					if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
+				} else if(vc.getProofType() == EXTERNAL) {
+					//no inspector for this type here, but its signature can be verified
+					probeCount++;
+					accumulator.add(new ExternalProofProbe(false).run(vc, vcCtx));
 					if(broken(accumulator)) return abort(ctx, accumulator, probeCount);
 				} else {
 					//TODO run generic proof check using iron?
@@ -262,7 +260,20 @@ public class CLR20Inspector extends VCInspector {
         return new Report(ctx, new ReportItems(accumulator), probeCount);
     }
 
-
+	private RunContext newContext(Resource resource, ObjectMapper mapper, JsonPathEvaluator jsonPath, DidResolver didResolver) {
+		return new RunContext.Builder()
+				.put(this)
+				.put(resource)
+				.put(Key.JACKSON_OBJECTMAPPER, mapper)
+				.put(Key.JSONPATH_EVALUATOR, jsonPath)
+				.put(Key.GENERATED_OBJECT_BUILDER, new VerifiableCredential.Builder())
+				.put(Key.PNG_CREDENTIAL_KEY, PngParser.Keys.CLR20)
+				.put(Key.SVG_CREDENTIAL_QNAME, SvgParser.QNames.CLR20)
+				.put(Key.JWT_CREDENTIAL_NODE_NAME, VerifiableCredential.JWT_NODE_NAME)
+				.put(Key.JWT_CREDENTIAL_ALLOW_WHOLE_PAYLOAD, VerifiableCredential.JWT_ALLOW_WHOLE_PAYLOAD)
+				.put(RunContextKey.DID_RESOLVER, didResolver)
+				.build();
+	}
 
 	public static class Builder extends VCInspector.Builder<CLR20Inspector.Builder> {
 		@SuppressWarnings("unchecked")

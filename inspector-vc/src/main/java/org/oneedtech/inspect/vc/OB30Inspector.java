@@ -10,8 +10,6 @@ import static org.oneedtech.inspect.vc.Credential.CREDENTIAL_KEY;
 import static org.oneedtech.inspect.vc.VCInspector.InjectionKeys.*;
 import static org.oneedtech.inspect.vc.VerifiableCredential.ProofType.EXTERNAL;
 import static org.oneedtech.inspect.vc.VerifiableCredential.REFRESH_SERVICE_RESOURCE_TYPES;
-import static org.oneedtech.inspect.vc.payload.PayloadParser.fromJwt;
-import static org.oneedtech.inspect.vc.util.JsonNodeUtil.asNodeList;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -54,6 +52,7 @@ import org.oneedtech.inspect.vc.probe.IssuanceProbe;
 import org.oneedtech.inspect.vc.probe.IssuerProbe;
 import org.oneedtech.inspect.vc.probe.JsonSchemasProbe;
 import org.oneedtech.inspect.vc.probe.RevocationListProbe;
+import org.oneedtech.inspect.vc.probe.ResultDescriptionReferenceProbe;
 import org.oneedtech.inspect.vc.probe.RunContextKey;
 import org.oneedtech.inspect.vc.probe.TypePropertyProbe;
 import org.oneedtech.inspect.vc.probe.did.DidResolver;
@@ -185,14 +184,13 @@ public class OB30Inspector extends VCInspector implements SubInspector {
     }
 
     DidResolver didResolver = new SimpleDidResolver(this.didResolutionUrl, velocityNetworkDidResolver);
-    VerifiableCredential.Builder credentialBuilder = new VerifiableCredential.Builder();
     RunContext ctx =
         new RunContext.Builder()
             .put(this)
             .put(resource)
             .put(Key.JACKSON_OBJECTMAPPER, mapper)
             .put(Key.JSONPATH_EVALUATOR, jsonPath)
-            .put(Key.GENERATED_OBJECT_BUILDER, credentialBuilder)
+            .put(Key.GENERATED_OBJECT_BUILDER, new VerifiableCredential.Builder())
             .put(Key.PNG_CREDENTIAL_KEY, PngParser.Keys.OB30)
             .put(Key.SVG_CREDENTIAL_QNAME, SvgParser.QNames.OB30)
             .put(Key.JWT_CREDENTIAL_NODE_NAME, VerifiableCredential.JWT_NODE_NAME)
@@ -213,7 +211,7 @@ public class OB30Inspector extends VCInspector implements SubInspector {
       if (broken(accumulator)) return abort(ctx, accumulator, probeCount);
 
       // context and type properties
-      VerifiableCredential.Type type = Type.OpenBadgeCredential;
+      Credential.CredentialEnum type = credentialType();
       for (Probe<JsonNode> probe :
           List.of(new ContextPropertyProbe(type), new TypePropertyProbe(type))) {
         probeCount++;
@@ -236,6 +234,10 @@ public class OB30Inspector extends VCInspector implements SubInspector {
       probeCount++;
       accumulator.add(
           new CredentialSubjectProbe("AchievementSubject", true, true).run(ob.getJson(), ctx));
+
+      // result description references
+      probeCount++;
+      accumulator.add(new ResultDescriptionReferenceProbe().run(ob.getJson(), ctx));
 
       // evidence
       probeCount++;
@@ -281,7 +283,7 @@ public class OB30Inspector extends VCInspector implements SubInspector {
         if (broken(accumulator)) return abort(ctx, accumulator, probeCount);
       }
 
-      // embedded endorsements
+      // embedded endorsements, as JSON or as JWT
       EndorsementInspector.Builder endorsementInspectorBuilder = new EndorsementInspector.Builder();
       if (didResolutionUrl != null) {
         endorsementInspectorBuilder =
@@ -289,23 +291,9 @@ public class OB30Inspector extends VCInspector implements SubInspector {
       }
       EndorsementInspector endorsementInspector = endorsementInspectorBuilder.build();
 
-      List<JsonNode> endorsements = asNodeList(ob.getJson(), "$..endorsement", jsonPath);
-      for (JsonNode node : endorsements) {
+      for (Report report : endorsementInspector.runEndorsementsOf(resource, ob.getJson())) {
         probeCount++;
-        VerifiableCredential endorsement =
-            credentialBuilder.resource(resource).jsonData(node).build();
-        accumulator.add(endorsementInspector.run(resource, Map.of(CREDENTIAL_KEY, endorsement)));
-      }
-
-      // embedded jwt endorsements
-      endorsements = asNodeList(ob.getJson(), "$..endorsementJwt", jsonPath);
-      for (JsonNode node : endorsements) {
-        probeCount++;
-        String jwt = node.asText();
-        JsonNode vcNode = fromJwt(jwt, ctx);
-        VerifiableCredential endorsement =
-            credentialBuilder.resource(resource).jsonData(vcNode).jwt(jwt).build();
-        accumulator.add(endorsementInspector.run(resource, Map.of(CREDENTIAL_KEY, endorsement)));
+        accumulator.add(report);
       }
 
     } catch (Exception e) {
@@ -313,6 +301,14 @@ public class OB30Inspector extends VCInspector implements SubInspector {
     }
 
     return new Report(ctx, new ReportItems(accumulator), probeCount);
+  }
+
+  /**
+   * The credential type whose {@code @context} and {@code type} expectations this inspector checks.
+   * Profiles of Open Badges 3.0 override it to require additional contexts.
+   */
+  protected Credential.CredentialEnum credentialType() {
+    return Type.OpenBadgeCredential;
   }
 
   public static class Builder extends VCInspector.Builder<OB30Inspector.Builder> {
