@@ -9,6 +9,7 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
 import java.util.List;
+import org.oneedtech.inspect.core.probe.Outcome;
 import org.oneedtech.inspect.core.probe.Probe;
 import org.oneedtech.inspect.core.probe.RunContext;
 import org.oneedtech.inspect.core.report.ReportItems;
@@ -46,17 +47,12 @@ public class RevocationListProbe extends Probe<Credential> {
     String credentialId = crd.getJson().get("id").asText();
     JsonNode credentialStatus = crd.getJson().get("credentialStatus");
     if (credentialStatus != null) {
-      if (credentialStatus.isArray()) {
-        for (JsonNode status : credentialStatus) {
-          ReportItems report = checkStatus(status, credentialId, ctx);
-          if (report != null) {
-            return report;
-          }
-        }
-      } else {
-        ReportItems status = checkStatus(credentialStatus, credentialId, ctx);
-        if (status != null) {
-          return status;
+      // Check every status entry: a passing check must not hide a later revoked or suspended one
+      for (JsonNode status :
+          credentialStatus.isArray() ? credentialStatus : List.of(credentialStatus)) {
+        ReportItems report = checkStatus(status, credentialId, ctx);
+        if (report != null && report.getOutcome() != Outcome.VALID) {
+          return report;
         }
       }
     }
@@ -105,8 +101,11 @@ public class RevocationListProbe extends Probe<Credential> {
         }
       }
     } else if (type.asText().strip().equals("BitstringStatusListEntry")) {
+      // A suspended credential must not be accepted while it is suspended, like a revoked one
+      // (https://www.w3.org/TR/vc-bitstring-status-list/#bitstringstatuslistentry)
       if (credentialStatus.hasNonNull("statusPurpose")
-          && credentialStatus.get("statusPurpose").asText().strip().equals("revocation")) {
+          && List.of("revocation", "suspension")
+              .contains(credentialStatus.get("statusPurpose").asText().strip())) {
         return new BitstringStatusListProbe().run(credentialStatus, ctx);
       }
     }

@@ -45,9 +45,11 @@ public class BitstringStatusListProbe extends Probe<JsonNode> {
         credentialStatus.hasNonNull("statusSize")
             ? credentialStatus.get("statusSize").asInt()
             : 1; // indicates the size of the status entry in bits
-    if (statusSize < 0) {
-      return error("statusSize must be a non-negative integer", ctx);
+    if (statusSize < 1) {
+      return error("statusSize must be an integer greater than zero", ctx);
     }
+    // the status this entry reports when its bit is set, e.g. "revoked" or "suspended"
+    String status = statusPurpose.equals("suspension") ? "suspended" : "revoked";
 
     // 4. Dereference the statusListCredential URL, and ensure that all proofs verify successfully
     URI statusListCredentialUrl;
@@ -146,9 +148,9 @@ public class BitstringStatusListProbe extends Probe<JsonNode> {
       int bitMask = 1 << (7 - bitPosition); // Left-to-right indexing (MSB is 0th bit)
       // Check if the bit is set (non-zero value)
       if ((byteValue & bitMask) != 0) {
-        return fatal("Credential has been revoked", ctx);
+        return fatal("Credential has been " + status, ctx);
       }
-      return success("Credential is not revoked.", ctx);
+      return success("Credential is not " + status + ".", ctx);
 
     } catch (IOException e) {
       return fatal("Error expanding bitstring:" + e.getLocalizedMessage(), ctx);
